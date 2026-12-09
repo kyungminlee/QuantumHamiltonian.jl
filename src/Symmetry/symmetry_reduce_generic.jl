@@ -212,86 +212,72 @@ function symmetry_reduce_parallel(
 
     inv_norm_cache = [inv(sqrt(float(i))) for i in 1:subgroup_size]
 
-    nthreads = Threads.nthreads()
-    local_reduced_basis_list = Vector{Vector{BR}}(undef, nthreads)
-    for i in 1:nthreads
-        local_reduced_basis_list[i] = BR[]
-        sizehint!(local_reduced_basis_list[i], size_estimate ÷ nthreads + 1)
-    end
-
     visited = zeros(UInt8, n_basis) # use UInt8 rather than Bool for thread safety
 
-    local_basis_states = Matrix{BR}(undef, (nthreads, subgroup_size))
-    local_basis_phases = ones(ScalarType, (nthreads, subgroup_size))
-    local_basis_amplitudes = Vector{Dict{BR, ScalarType}}(undef, nthreads)
-    for id in 1:nthreads
-        local_basis_amplitudes[id] = Dict{BR, ScalarType}()
-        sizehint!(local_basis_amplitudes[id], subgroup_size)
-    end
+    # Work is split into a fixed number of chunks, each processed by its own task
+    # with its own buffers. (Indexing buffers by `Threads.threadid()` is unsafe:
+    # tasks may migrate between threads, and threadid() can exceed nthreads().)
+    # Load balancing: the representatives are the smaller binary numbers,
+    # so each chunk takes a strided subset of the basis.
+    nchunks = max(1, min(Threads.nthreads(), n_basis))
+    tasks = map(1:nchunks) do ichunk
+        Threads.@spawn begin
+            local local_reduced_basis_list = BR[]
+            sizehint!(local_reduced_basis_list, size_estimate ÷ nchunks + 1)
+            local_basis_states = Vector{BR}(undef, subgroup_size)
+            local_basis_phases = ones(ScalarType, subgroup_size)
+            local_basis_amplitudes = Dict{BR, ScalarType}()
+            sizehint!(local_basis_amplitudes, subgroup_size)
 
-    # Load balancing
-    #   The representatives are the smaller binary numbers.
-    #   Distribute them equally among threads.
-    reorder = Int[]
-    sizehint!(reorder, n_basis)
-    nblocks = (n_basis + nthreads - 1) ÷ nthreads
-    for i in 1:nthreads, j in 1:nblocks
-        k = i + nthreads * (j-1)
-        if 1 <= k <= n_basis
-            push!(reorder, k)
-        end
-    end
+            for ivec_p in ichunk:nchunks:n_basis
+                (visited[ivec_p] != 0x0) && continue
+                bvec = get_basis_state(hsr, ivec_p)
 
-    @debug "Starting reduction (parallel)"
-    Threads.@threads for itemp in 1:n_basis
-        ivec_p = reorder[itemp]
-        (visited[ivec_p] != 0x0) && continue
+                # A basis binary representation is incompatible with the reduced Hilbert space if
+                # (1) it is not the smallest among the its star, or
+                # (2) its star is smaller than the representation
+                compatible = true
+                for i in 2:subgroup_size
+                    symop, ampl = symops[i], amplitudes[i]
+                    bvec_prime, ampl_prime = symmetry_apply(hsr, symop, bvec, conj(ampl))
+                    if bvec_prime < bvec
+                        compatible = false
+                        break
+                    elseif bvec_prime == bvec && !isapprox(ampl_prime, one(ScalarType); atol=tol)
+                        compatible = false
+                        break
+                    end
+                    local_basis_states[i] = bvec_prime
+                    local_basis_phases[i] = ampl_prime
+                end # for i
+                (!compatible) && continue
+                local_basis_states[1] = bvec
 
-        id = Threads.threadid()
-        bvec = get_basis_state(hsr, ivec_p)
+                push!(local_reduced_basis_list, bvec)
 
-        # A basis binary representation is incompatible with the reduced Hilbert space if
-        # (1) it is not the smallest among the its star, or
-        # (2) its star is smaller than the representation
-        compatible = true
-        for i in 2:subgroup_size
-            symop, ampl = symops[i], amplitudes[i]
-            bvec_prime, ampl_prime = symmetry_apply(hsr, symop, bvec, conj(ampl))
-            if bvec_prime < bvec
-                compatible = false
-                break
-            elseif bvec_prime == bvec && !isapprox(ampl_prime, one(ScalarType); atol=tol)
-                compatible = false
-                break
+                empty!(local_basis_amplitudes)
+                for i in 1:subgroup_size
+                    local_basis_amplitudes[local_basis_states[i]] = local_basis_phases[i] # Same bvec_prime, same p.
+                end
+                inv_norm = inv_norm_cache[length(local_basis_amplitudes)]
+                for (bvec_prime, amplitude) in local_basis_amplitudes
+                    # TODO: check nested reduction
+                    ivec_p_prime, ampl_p_prime = get_basis_index_amplitude(hsr, bvec_prime)
+                    visited[ivec_p_prime] = 0x1
+                    basis_mapping_representative[ivec_p_prime] = ivec_p
+                    basis_mapping_amplitude[ivec_p_prime] = amplitude * inv_norm * ampl_p_prime
+                end
             end
-            local_basis_states[id, i] = bvec_prime
-            local_basis_phases[id, i] = ampl_prime
-        end # for i
-        (!compatible) && continue
-        local_basis_states[id, 1] = bvec
-
-        push!(local_reduced_basis_list[id], bvec)
-
-        empty!(local_basis_amplitudes[id])
-        for i in 1:subgroup_size
-            bvec_prime = local_basis_states[id, i]
-            local_basis_amplitudes[id][bvec_prime] = local_basis_phases[id, i] # Same bvec_prime, same p.
-        end
-        inv_norm = inv_norm_cache[length(local_basis_amplitudes[id])]        
-        for (bvec_prime, amplitude) in local_basis_amplitudes[id]
-            # TODO: check nested reduction
-            ivec_p_prime, ampl_p_prime = get_basis_index_amplitude(hsr, bvec_prime)
-            visited[ivec_p_prime] = 0x1
-            basis_mapping_representative[ivec_p_prime] = ivec_p
-            basis_mapping_amplitude[ivec_p_prime] = amplitude * inv_norm * ampl_p_prime
+            local_reduced_basis_list
         end
     end
+    @debug "Starting reduction (parallel)"
+    chunk_basis_lists = fetch.(tasks)
     @debug "Finished reduction (parallel)"
 
     reduced_basis_list = BR[]
-    sizehint!(reduced_basis_list, sum(length(x) for x in local_reduced_basis_list))
-    while !isempty(local_reduced_basis_list)
-        lbl = pop!(local_reduced_basis_list)
+    sizehint!(reduced_basis_list, sum(length, chunk_basis_lists))
+    for lbl in chunk_basis_lists
         append!(reduced_basis_list, lbl)
     end
     @debug "Collected basis list"

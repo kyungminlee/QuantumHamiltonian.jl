@@ -49,21 +49,28 @@ function symmetry_reduce_parallel(
     So = promote_type(C, Si)
     # (i_p | i_r | ampl) indicates : U_(p, r) = ampl
     n_p = length(rhsr.basis_mapping_index)
-    local_small_vectors = [zeros(So, dimension(rhsr)) for tid in 1:Threads.nthreads()]
-    Threads.@threads for i_p in 1:n_p
-        @inbounds i_r = rhsr.basis_mapping_index[i_p]
-        if i_r > 0
-            tid = Threads.threadid()
-            @inbounds ampl = rhsr.basis_mapping_amplitude[i_p]
-            # H_r = U† H U
-            @inbounds val = conj(ampl) * large_vector[i_p]
-            @inbounds local_small_vectors[tid][i_r] += val
+    n_r = dimension(rhsr)
+    # One task and one buffer per chunk (not per threadid(), which is unsafe).
+    nchunks = max(1, min(Threads.nthreads(), n_p))
+    tasks = map(Iterators.partition(1:n_p, cld(max(n_p, 1), nchunks))) do chunk
+        Threads.@spawn begin
+            local local_small_vector = zeros(So, n_r)
+            for i_p in chunk
+                @inbounds i_r = rhsr.basis_mapping_index[i_p]
+                if i_r > 0
+                    @inbounds ampl = rhsr.basis_mapping_amplitude[i_p]
+                    # H_r = U† H U
+                    @inbounds local_small_vector[i_r] += conj(ampl) * large_vector[i_p]
+                end
+            end
+            local_small_vector
         end
     end
-    for tid in 2:Threads.nthreads()
-        @inbounds local_small_vectors[1] += local_small_vectors[tid]
+    small_vector = zeros(So, n_r)
+    for t in tasks
+        small_vector .+= fetch(t)
     end
-    return local_small_vectors[1]
+    return small_vector
 end
 
 """
@@ -118,19 +125,25 @@ function symmetry_reduce_parallel!(
     end
     # (i_p | i_r | ampl) indicates : U_(p, r) = ampl
     n_p = length(rhsr.basis_mapping_index)
-    local_small_vectors = zeros(So, (dimension(rhsr), Threads.nthreads()))
-    Threads.@threads for i_p in 1:n_p
-        @inbounds i_r = rhsr.basis_mapping_index[i_p]
-        if i_r > 0
-            tid = Threads.threadid()
-            @inbounds ampl = rhsr.basis_mapping_amplitude[i_p]
-            # H_r = U† H U
-            @inbounds val = conj(ampl) * large_vector[i_p]
-            local_small_vectors[i_r, tid] += val
+    n_r = dimension(rhsr)
+    # One task and one buffer per chunk (not per threadid(), which is unsafe).
+    nchunks = max(1, min(Threads.nthreads(), n_p))
+    tasks = map(Iterators.partition(1:n_p, cld(max(n_p, 1), nchunks))) do chunk
+        Threads.@spawn begin
+            local local_small_vector = zeros(So, n_r)
+            for i_p in chunk
+                @inbounds i_r = rhsr.basis_mapping_index[i_p]
+                if i_r > 0
+                    @inbounds ampl = rhsr.basis_mapping_amplitude[i_p]
+                    # H_r = U† H U
+                    @inbounds local_small_vector[i_r] += conj(ampl) * large_vector[i_p]
+                end
+            end
+            local_small_vector
         end
     end
-    for tid in 1:Threads.nthreads()
-        @inbounds out[:] += view(local_small_vectors, :, tid)
+    for t in tasks
+        out .+= fetch(t)
     end
     return out
 end

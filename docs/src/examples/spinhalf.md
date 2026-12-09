@@ -17,7 +17,7 @@ println("Quantum number sectors (2Sz) : ", quantum_number_sectors(hs))
 S = Dict(μ => sum(σ(i, μ) for i in 1:n_sites) for μ in [:x, :y, :z])
 spin_squared = simplify(S[:x]^2 + S[:y]^2 + S[:z]^2)
 j1 = simplify(sum(σ(i, j) * σ(mod(i, n_sites)+1 , j) for i in 1:n_sites for j in [:x, :y, :z]))
-hs_rep = represent(hs);     # Use FrozenSortedArrayIndex{UInt} for basis lookup
+hs_rep = represent(hs);     # Use SortedIndexedVector{UInt} for basis lookup
 
 println("## All sectors at once")
 # plt = plot(size=(400, 400))

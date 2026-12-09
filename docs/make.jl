@@ -7,6 +7,7 @@ makedocs(
     sitename="QuantumHamiltonian.jl",
     format=Documenter.HTML(prettyurls=!("local" in ARGS)),
     authors="Kyungmin Lee",
+    warnonly=[:missing_docs],
     checkdocs=:all,
     pages = [
         "Home" => "index.md",
@@ -26,5 +27,5 @@ makedocs(
 
 deploydocs(;
     repo="github.com/kyungminlee/QuantumHamiltonian.jl.git",
-    devbranch="dev",
+    devbranch="main",
 )

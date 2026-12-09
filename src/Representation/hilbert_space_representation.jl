@@ -145,7 +145,7 @@ end
     represent_array(hs, binary_type=UInt)
 
 Make a HilbertSpaceRepresentation with all the basis vectors of the specified HilbertSpace
-using [`FrozenSortedArrayIndex`](@ref).
+using `SortedIndexedVector`.
 """
 function represent_array(hs::AbstractHilbertSpace, ::Type{BR}=UInt) where {BR<:Unsigned}
     @warn "represent_array deprecated. Use reprent(hs, BR, BT) instead." maxlog=1
@@ -159,7 +159,7 @@ end
     represent_array(hs, basis_list)
 
 Make a HilbertSpaceRepresentation with the provided list of basis vectors
-using [`FrozenSortedArrayIndex`](@ref).
+using `SortedIndexedVector`.
 """
 function represent_array(hs::AbstractHilbertSpace, basis_list::AbstractVector{BR}) where {BR<:Unsigned}
     @warn "represent_array deprecated. Use reprent(hs, BR, BT) instead." maxlog=1

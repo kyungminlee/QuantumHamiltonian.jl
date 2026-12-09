@@ -21,8 +21,8 @@ pkg> add QuantumHamiltonian
 [docs-dev-img]: https://img.shields.io/badge/docs-dev-blue.svg
 [docs-dev-url]: http://kyungminlee.org/QuantumHamiltonian.jl/dev
 
-[githubaction-img]: https://github.com/kyungminlee/QuantumHamiltonian.jl/workflows/Build/badge.svg
-[githubaction-url]: https://github.com/kyungminlee/QuantumHamiltonian.jl/actions?query=workflow%3ABuild
+[githubaction-img]: https://github.com/kyungminlee/QuantumHamiltonian.jl/actions/workflows/CI.yml/badge.svg?branch=main
+[githubaction-url]: https://github.com/kyungminlee/QuantumHamiltonian.jl/actions/workflows/CI.yml
 
 [codecov-main-img]: https://codecov.io/gh/kyungminlee/QuantumHamiltonian.jl/branch/main/graph/badge.svg?token=JJ2CEJKWO5
 [codecov-dev-img]: https://codecov.io/gh/kyungminlee/QuantumHamiltonian.jl/branch/dev/graph/badge.svg?token=JJ2CEJKWO5
