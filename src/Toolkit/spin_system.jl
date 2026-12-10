@@ -5,10 +5,13 @@ end
 """
     spin_system(n_sites, S=1//2)
 
-Create a Hilbert space of spin 1/2 system of `n_sites`
+Create a Hilbert space of a spin-`S` system of `n_sites` sites.
+The local states are ordered from `Sz = +S` (state 1) down to `Sz = -S`,
+and each carries the quantum number `2Sz`.
 
 # Returns
-- `(hilbert_space, pauli)`
+- `(hilbert_space, spin)`: `spin(isite, j)` is the spin operator at `isite`,
+  with `j` one of `:x`, `:y`, `:z`, `:+`, `:-`.
 """
 function spin_system(n_sites::Integer, S::Rational=1//2, ::Type{BR}=UInt) where {BR<:Unsigned}
     if (S <= 0)
@@ -16,7 +19,7 @@ function spin_system(n_sites::Integer, S::Rational=1//2, ::Type{BR}=UInt) where 
     elseif !(denominator(S) == 1 || denominator(S) == 2)
         throw(ArgumentError("S needs to be either integer or half-integer"))
     end
-    site = Site([State("Sz=$Sz", Int(2*Sz)) for Sz in -S:1:S])
+    site = Site([State("Sz=$Sz", Int(2*Sz)) for Sz in S:-1:-S])
     hilbert_space = HilbertSpace([site for i in 1:n_sites])
     twoS = Int(S*2)
 

@@ -25,6 +25,8 @@ using StaticArrays
         @test zero(NullOperator) == NullOperator()
         @test zero(nop) == NullOperator()
         @test iszero(nop)
+        @test one(NullOperator) == one(PureOperator{Bool, UInt8})
+        @test one(nop) == one(NullOperator)
     end
     
     @testset "unary" begin
@@ -595,4 +597,26 @@ end
         @test isapprox(get_element(sop, 0b0000, 0b0000), 0; atol=1E-6)
     end
     
+end
+
+@testset "SumOperator zero and one" begin
+    p = PureOperator{Float64, UInt}(0b0010, 0b0000, 0b0010, 2.0)
+    q = PureOperator{Float64, UInt}(0b0100, 0b0100, 0b0000, 3.0)
+    s = p + q
+    @test s isa SumOperator{Float64, UInt}
+    @test zero(s) isa SumOperator{Float64, UInt}
+    @test zero(typeof(s)) == zero(s)
+    @test isempty(zero(s).terms)
+    @test iszero(zero(s))
+    @test !iszero(s)
+    @test iszero(0.0 * s)
+    @test s + zero(s) == s
+    @test one(s) isa SumOperator{Float64, UInt}
+    @test one(typeof(s)) == one(s)
+    @test !iszero(one(s))
+    @test simplify(one(s) * s) == simplify(s)
+    @test simplify(s * one(s)) == simplify(s)
+    @test simplify(s * zero(s)) == NullOperator()
+    @test sum(typeof(s)[]; init=zero(typeof(s))) == zero(s)
+    @test prod([s, s]) == s * s
 end

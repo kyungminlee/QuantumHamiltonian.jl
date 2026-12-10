@@ -25,6 +25,12 @@ end
 
 bintype(::Type{SumOperator{S, BR}}) where {S, BR} = BR
 
+Base.zero(::Type{SumOperator{S, BR}}) where {S, BR} = SumOperator{S, BR}(PureOperator{S, BR}[])
+Base.zero(::SumOperator{S, BR}) where {S, BR} = zero(SumOperator{S, BR})
+Base.one(::Type{SumOperator{S, BR}}) where {S, BR} = SumOperator{S, BR}([one(PureOperator{S, BR})])
+Base.one(::SumOperator{S, BR}) where {S, BR} = one(SumOperator{S, BR})
+Base.iszero(arg::SumOperator) = all(iszero, arg.terms)
+
 
 # === 1/6 Equality ===
 

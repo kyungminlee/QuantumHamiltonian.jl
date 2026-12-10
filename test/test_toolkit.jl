@@ -84,6 +84,11 @@ using QuantumHamiltonian
                 for μ in [:x, :y, :z, :+, :-]
                     @test isapprox(spin_matrices[Rational(S)][μ], Matrix(represent(hsr, spin(1, μ))))
                 end
+                # state k has Sz = S - (k-1), and its quantum number is 2Sz
+                for (k, state) in enumerate(hs.sites[1].states)
+                    @test state.quantum_number == (Int(2*S) - 2*(k-1),)
+                    @test spin_matrices[Rational(S)][:z][k, k] * 2 == state.quantum_number[1]
+                end
             end # for S
         end # testset SingleSite
         

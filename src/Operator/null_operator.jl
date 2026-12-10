@@ -35,6 +35,11 @@ Base.zero(::Type{NullOperator}) = NullOperator()
 Base.zero(::NullOperator) = NullOperator()
 Base.iszero(::NullOperator) = true
 
+# The identity cannot be a `NullOperator`; it is the identity `PureOperator`
+# of the same scalar and binary type.
+Base.one(::Type{NullOperator}) = one(PureOperator{Bool, bintype(NullOperator)})
+Base.one(::NullOperator) = one(NullOperator)
+
 Base.real(arg::NullOperator) = arg
 Base.imag(arg::NullOperator) = arg
 Base.conj(arg::NullOperator) = arg
