@@ -6,3 +6,4 @@ Manifest.toml
 lcov.info
 /docs/build/
 examples/*.svg
+*.svg
