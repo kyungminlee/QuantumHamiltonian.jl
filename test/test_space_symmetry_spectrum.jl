@@ -2,6 +2,7 @@ using Test
 using QuantumHamiltonian
 
 using LinearAlgebra
+using SparseArrays
 using LatticeTools
 
 # Spectrum-level check of the reduction by a general space group, including nonsymmorphic
@@ -10,9 +11,10 @@ using LatticeTools
 #   1. sector dimensions sum to the full dimension,
 #   2. the sorted concatenation of all sector spectra equals the full spectrum,
 #   3. the components of one irrep of the little group have equal spectra.
+# Every sector is also built with `symmetry_projection`, which agrees with the reduction.
 # For P2_13, whose little group at R has irreps which are not induced from one-dimensional
-# representations of a subgroup, the available sectors are an incomplete decomposition:
-# their eigenvalues are a part of the full spectrum.
+# representations of a subgroup (not monomial), `symmetry_reduce` throws and the sectors
+# of those irreps are given by `symmetry_projection` alone.
 
 @testset "space symmetry spectrum" begin
     tol = 1E-8
@@ -153,20 +155,21 @@ using LatticeTools
     end
 
     cube2 = [2 0 0; 0 2 0; 0 0 2]
-    # (name, (lattice, generators), number of up spins, number of representatives, complete)
+    # (name, (lattice, generators), number of up spins, number of representatives,
+    #  number of irrep components which are not monomial)
     cases = [
-        ("chain 2x6, inversion on a bond", make_chain(6), 4, 2, true),
-        ("p2mg 4x2", make_p2mg([2 0; 0 2]), 3, 4, true),
-        ("p2mg 4x(4x2)", make_p2mg([4 0; 0 2]), 2, 4, true),
-        ("Shastry-Sutherland 4x2x2, p4gm", make_shastry_sutherland([2 0; 0 2]), 3, 8, true),
-        ("kagome 3x2x2, origin at a site", make_kagome([2 0; 0 2]), 4, 12, true),
-        ("P4_1 4x(1x1x4)", make_p41([1 0 0; 0 1 0; 0 0 4]), 3, 4, true),
-        ("hcp 2x2x2x2, P6_3/mmc", make_hcp(cube2), 3, 24, true),
-        ("diamond 2x2x2x2, Fd-3m", make_diamond(cube2), 3, 48, true),
-        ("P2_13 4x2x2x2", make_p213(cube2), 2, 12, false),
+        ("chain 2x6, inversion on a bond", make_chain(6), 4, 2, 0),
+        ("p2mg 4x2", make_p2mg([2 0; 0 2]), 3, 4, 0),
+        ("p2mg 4x(4x2)", make_p2mg([4 0; 0 2]), 2, 4, 0),
+        ("Shastry-Sutherland 4x2x2, p4gm", make_shastry_sutherland([2 0; 0 2]), 3, 8, 0),
+        ("kagome 3x2x2, origin at a site", make_kagome([2 0; 0 2]), 4, 12, 0),
+        ("P4_1 4x(1x1x4)", make_p41([1 0 0; 0 1 0; 0 0 4]), 3, 4, 0),
+        ("hcp 2x2x2x2, P6_3/mmc", make_hcp(cube2), 3, 24, 0),
+        ("diamond 2x2x2x2, Fd-3m", make_diamond(cube2), 3, 48, 0),
+        ("P2_13 4x2x2x2", make_p213(cube2), 2, 12, 6),
     ]
 
-    @testset "$name" for (name, (lattice, generators), n_up, n_rep, complete) in cases
+    @testset "$name" for (name, (lattice, generators), n_up, n_rep, n_general) in cases
         n_sites = numsites(lattice.supercell)
         tsym = FiniteTranslationSymmetry(lattice)
         ssym = SpaceSymmetry(tsym, generators)
@@ -179,7 +182,8 @@ using LatticeTools
         hsr = represent(hs, [(2 * n_up - n_sites,)])
         @test dimension(hsr) == binomial(n_sites, n_up)
 
-        full_matrix = Matrix(represent(hsr, hamiltonian))
+        full_sparse = sparse(represent(hsr, hamiltonian))
+        full_matrix = Matrix(full_sparse)
         @test isapprox(full_matrix, adjoint(full_matrix); atol=tol)
         full_spectrum = eigvals(Hermitian(full_matrix))
 
@@ -187,15 +191,35 @@ using LatticeTools
 
         total_dimension = 0
         all_eigenvalues = Float64[]
+        count_general = 0
+        projections = SparseMatrixCSC{ComplexF64, Int}[]
         # (momentum, irrep of the little group) => spectrum of each component
         sector_spectra = Dict{Tuple{Int, Vector{ComplexF64}}, Vector{Vector{Float64}}}()
-        for ssic in get_irrep_components(ssymbed; complete=complete)
-            rhsr = symmetry_reduce(hsr, ssic)
-            total_dimension += dimension(rhsr)
-            dimension(rhsr) == 0 && continue
-            sector_matrix = Matrix(represent(rhsr, hamiltonian))
-            @test isapprox(sector_matrix, adjoint(sector_matrix); atol=tol)
-            sector_spectrum = eigvals(Hermitian(sector_matrix))
+        for ssic in get_irrep_components(ssymbed)
+            V = symmetry_projection(hsr, ssic)
+            push!(projections, V)
+            @test size(V, 1) == dimension(hsr)
+            @test isapprox(Matrix(V' * V), I; atol=tol)
+            total_dimension += size(V, 2)
+            projected_matrix = Matrix(V' * full_sparse * V)
+            @test isapprox(projected_matrix, adjoint(projected_matrix); atol=tol)
+            # the Hamiltonian does not leave the sector
+            @test isapprox(full_sparse * V, V * projected_matrix; atol=tol)
+            sector_spectrum = eigvals(Hermitian(projected_matrix))
+
+            if ismonomial(ssic.irrep)
+                rhsr = symmetry_reduce(hsr, ssic)
+                @test dimension(rhsr) == size(V, 2)
+                if dimension(rhsr) > 0
+                    sector_matrix = Matrix(represent(rhsr, hamiltonian))
+                    @test isapprox(sector_matrix, adjoint(sector_matrix); atol=tol)
+                    @test isapprox(eigvals(Hermitian(sector_matrix)), sector_spectrum; atol=tol)
+                end
+            else
+                count_general += 1
+                @test_throws ArgumentError symmetry_reduce(hsr, ssic)
+            end
+            size(V, 2) == 0 && continue
             append!(all_eigenvalues, sector_spectrum)
 
             key = (ssic.irrep.momentum_index, ssic.irrep.characters)
@@ -203,25 +227,14 @@ using LatticeTools
         end
         sort!(all_eigenvalues)
 
-        if complete
-            @test total_dimension == dimension(hsr)
-            @test length(all_eigenvalues) == length(full_spectrum)
-            @test isapprox(all_eigenvalues, full_spectrum; atol=tol)
-        else
-            @test_throws ErrorException get_irrep_components(ssymbed)
-            @test 0 < total_dimension < dimension(hsr)
-            # every eigenvalue of a sector is in the full spectrum, with enough multiplicity
-            remaining = copy(full_spectrum)
-            matched = true
-            for e in all_eigenvalues
-                i = searchsortedfirst(remaining, e - tol)
-                if i <= length(remaining) && abs(remaining[i] - e) < tol
-                    deleteat!(remaining, i)
-                else
-                    matched = false
-                end
-            end
-            @test matched
+        @test count_general == n_general
+        @test total_dimension == dimension(hsr)
+        @test length(all_eigenvalues) == length(full_spectrum)
+        @test isapprox(all_eigenvalues, full_spectrum; atol=tol)
+        # the sectors are mutually orthogonal and span the space
+        let W = hcat(projections...)
+            @test size(W) == (dimension(hsr), dimension(hsr))
+            @test isapprox(Matrix(W' * W), I; atol=tol)
         end
 
         for (key, spectra) in sector_spectra
@@ -230,5 +243,33 @@ using LatticeTools
                 @test isapprox(spectrum, spectra[1]; atol=tol)
             end
         end
+    end
+end
+
+@testset "symmetry_projection arguments" begin
+    unitcell = makeunitcell(1.0; SiteType=String)
+    addsite!(unitcell, "A", FractCoord([0], [0.0]))
+    lattice = makelattice(unitcell, 4)
+    tsymbed = embed(lattice, FiniteTranslationSymmetry(lattice))
+    (hs, σ) = QuantumHamiltonian.Toolkit.spin_half_system(4)
+    hsr = represent(hs, [(0,)])
+    symops = collect(elements(tsymbed))
+    n = length(symops)
+
+    V = symmetry_projection(hsr, symops, ones(n))
+    rhsr = symmetry_reduce(hsr, symops, ones(n))
+    @test size(V) == (dimension(hsr), dimension(rhsr))
+    @test isapprox(Matrix(V' * V), I; atol=1E-8)
+    # each column is the uniform superposition of an orbit
+    @test all(x -> isapprox(imag(x), 0; atol=1E-8) && real(x) > 0, nonzeros(V))
+
+    @test_throws ArgumentError symmetry_projection(hsr, symops, ones(n - 1))
+    @test_throws ArgumentError symmetry_projection(hsr, symops[1:0], Float64[])
+    @test_throws ArgumentError symmetry_projection(hsr, symops, zeros(n))
+    @test_throws ArgumentError symmetry_projection(hsr, symops, [1.0, 0.3, 0.0, 0.0])  # not a projector
+    @test_throws ArgumentError symmetry_projection(rhsr, symops, ones(n))
+    # a representation which is not closed under the operations
+    let partial = represent(hs, [get_basis_state(hsr, 1)], DictIndexedVector)
+        @test_throws ArgumentError symmetry_projection(partial, symops, ones(n))
     end
 end

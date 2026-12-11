@@ -12,7 +12,8 @@ representation of a symmetry group. It is constructed by [`symmetry_reduce`](@re
 list of symmetry operations and their amplitudes, which have to be monomial (every amplitude
 has norm 1 or 0). This covers the irreps of Abelian groups such as the translation group,
 and the components of the tabulated point-group and symmorphic space-group irreps
-(see `get_irrep_iterator` of LatticeTools).
+(see `get_irrep_iterator` of LatticeTools). For a sector whose amplitudes are
+general, see [`symmetry_projection`](@ref).
 
 Each basis state is the normalized projection of a representative basis state of the parent
 (`basis`). `basis_mapping_index` and `basis_mapping_amplitude` have the dimension of the

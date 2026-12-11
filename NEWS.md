@@ -1,5 +1,14 @@
 # News
 
+## 0.20.3
+
+* New `symmetry_projection(hsr, irrep_component)`: sparse matrix whose columns are an
+  orthonormal basis of the sector of an irrep component. The amplitudes may be general, so
+  it covers the irreps of a space group which are not monomial (LatticeTools 0.13.8), for
+  which `symmetry_reduce` throws. The block of an invariant operator is
+  `V' * sparse(represent(hsr, op)) * V`.
+* Requires LatticeTools 0.13.8.
+
 ## 0.20.2
 
 * `represent_array` and `represent_dict` are proper deprecations (`@deprecate`, warned

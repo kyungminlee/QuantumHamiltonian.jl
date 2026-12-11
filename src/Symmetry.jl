@@ -11,5 +11,6 @@ include("Symmetry/transition_matrix.jl")
 
 include("Symmetry/symmetry_reduce.jl")
 include("Symmetry/symmetry_reduce_generic.jl")
+include("Symmetry/symmetry_projection.jl")
 
 include("Symmetry/deprecated_symmetry_reduce.jl")

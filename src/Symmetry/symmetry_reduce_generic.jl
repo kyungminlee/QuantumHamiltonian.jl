@@ -72,6 +72,10 @@ amplitude is zero within `tol` are dropped, and the remaining operations and amp
 passed, in order, to `symmetry_reduce(hsr, symops, amplitudes, BT; tol=tol)`
 (respectively its serial and parallel versions).
 
+The amplitudes must have norm 1 (monomial representation). For a component whose
+amplitudes are general, such as those of an irrep of a space group which is not monomial,
+an `ArgumentError` is thrown; use [`symmetry_projection`](@ref) for it.
+
 !!! warning
     The returned representation does not keep the symmetry operations. An operator
     represented in it with `represent(rhsr, op)` must be invariant under all of them
@@ -121,7 +125,7 @@ function symmetry_reduce_serial(
         throw(ArgumentError("length of symops cannot be less than 1"))
     end
     if !all(isapprox(abs(y), one(abs(y)); atol=tol) || isapprox(abs(y), zero(abs(y)); atol=tol) for y in amplitudes)
-        throw(ArgumentError("all amplitudes need to have norm 1 or 0 (monomial representation)"))
+        throw(ArgumentError("all amplitudes need to have norm 1 or 0 (monomial representation); use symmetry_projection for general amplitudes"))
     elseif !isapprox(amplitudes[1], one(amplitudes[1]); atol=tol)
         throw(ArgumentError("amplitude of first element (identity) needs to be one"))
     end
@@ -231,7 +235,7 @@ function symmetry_reduce_parallel(
         throw(ArgumentError("length of symops cannot be less than 1"))
     end
     if !all(isapprox(abs(y), one(abs(y)); atol=tol) || isapprox(abs(y), zero(abs(y)); atol=tol) for y in amplitudes)
-        throw(ArgumentError("all amplitudes need to have norm 1 or 0 (monomial representation)"))
+        throw(ArgumentError("all amplitudes need to have norm 1 or 0 (monomial representation); use symmetry_projection for general amplitudes"))
     elseif !isapprox(amplitudes[1], one(amplitudes[1]); atol=tol)
         throw(ArgumentError("amplitude of first element (identity) needs to be one"))
     end
