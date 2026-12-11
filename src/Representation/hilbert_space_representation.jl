@@ -2,7 +2,7 @@ export HilbertSpaceRepresentation
 export basespace
 export dimension
 export get_basis, get_basis_list, get_basis_iterator, get_basis_state, get_basis_index_amplitude
-export represent, represent_array, represent_dict
+export represent
 
 
 """
@@ -172,67 +172,3 @@ function represent(
     return HilbertSpaceRepresentation(basespace(hs), BT(basis_list))
 end
 
-
-# COV_EXCL_START
-
-"""
-    represent_array(hs, binary_type=UInt)
-
-Make a HilbertSpaceRepresentation with all the basis vectors of the specified HilbertSpace
-using `SortedIndexedVector`.
-
-Deprecated: use `represent(hs, binary_type, SortedIndexedVector)`.
-"""
-function represent_array(hs::AbstractHilbertSpace, ::Type{BR}=UInt) where {BR<:Unsigned}
-    @warn "represent_array deprecated. Use represent(hs, BR, BT) instead." maxlog=1
-    basis_list = hs_get_basis_list(hs, BR)
-    basis = SortedIndexedVector(basis_list)
-    return HilbertSpaceRepresentation(basespace(hs), basis)
-end
-
-
-"""
-    represent_array(hs, basis_list)
-
-Make a HilbertSpaceRepresentation with the provided list of basis vectors
-using `SortedIndexedVector`.
-
-Deprecated: use `represent(hs, basis_list, SortedIndexedVector)`.
-"""
-function represent_array(hs::AbstractHilbertSpace, basis_list::AbstractVector{BR}) where {BR<:Unsigned}
-    @warn "represent_array deprecated. Use represent(hs, BR, BT) instead." maxlog=1
-    basis = SortedIndexedVector(basis_list)
-    return HilbertSpaceRepresentation(basespace(hs), basis)
-end
-
-
-"""
-    represent_dict(hs, binary_type=UInt)
-
-Make a HilbertSpaceRepresentation with all the basis vectors of the specified HilbertSpace
-using `Dict{binary_type, Int}`.
-
-Deprecated: use `represent(hs, binary_type, DictIndexedVector)`.
-"""
-function represent_dict(hs::AbstractHilbertSpace, ::Type{BR}=UInt) where {BR<:Unsigned}
-    @warn "represent_dict deprecated. Use represent(hs, BR, BT) instead." maxlog=1
-    basis_list = hs_get_basis_list(hs, BR)
-    basis = DictIndexedVector(basis_list)
-    return HilbertSpaceRepresentation(basespace(hs), basis)
-end
-
-
-"""
-    represent_dict(hs, basis_list)
-
-Make a HilbertSpaceRepresentation with the provided list of basis vectors using `Dict`.
-
-Deprecated: use `represent(hs, basis_list, DictIndexedVector)`.
-"""
-function represent_dict(hs::AbstractHilbertSpace, basis_list::AbstractVector{BR}) where {BR<:Unsigned}
-    @warn "represent_dict deprecated. Use represent(hs, BR, BT) instead." maxlog=1
-    basis = DictIndexedVector(basis_list)
-    return HilbertSpaceRepresentation(basespace(hs), basis)
-end
-
-# COV_EXCL_STOP

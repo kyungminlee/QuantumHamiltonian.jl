@@ -10,7 +10,11 @@ for symred in [
             ::Type{BT}=DictIndexedVector;
             tol::Real=Base.rtoldefault(Float64)
         ) where {BT<:AbstractIndexedVector}
-            @warn "Use of array of (operator, phase) tuple with symmetry_reduce deprecated. Use simpler symmetry_reduce function that takes symops and amplitudes as input" maxlog=1
+            Base.depwarn(
+                "$($symred)(hsr, symops_and_amplitudes) with an array of (operation, amplitude) tuples is deprecated; " *
+                "use $($symred)(hsr, symops, amplitudes) or $($symred)(hsr, irrep_component)",
+                $(QuoteNode(symred)),
+            )
             symops = [x for (x, y) in symops_and_amplitudes]
             amplitudes = [y for (x, y) in symops_and_amplitudes]
             return $symred(hsr, symops, amplitudes, BT; tol=tol)

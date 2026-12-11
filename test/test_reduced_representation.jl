@@ -371,7 +371,7 @@ end
     @testset "RHSR-new implementation" begin #TODO: rename
         symops_and_amplitudes = collect(get_irrep_iterator(IrrepComponent(tsymbed, 2, 1)))
         for symred in [symmetry_reduce, symmetry_reduce_serial, symmetry_reduce_parallel]
-            rhsr = @test_logs (:warn, r"deprecated") symred(hsr, symops_and_amplitudes)
+            rhsr = @test_deprecated symred(hsr, symops_and_amplitudes)
             @test scalartype(rhsr) === ComplexF64
             @test scalartype(typeof(rhsr)) === ComplexF64
             @test valtype(rhsr) === ComplexF64
@@ -384,7 +384,7 @@ end
         end
         symops_and_amplitudes = collect(get_irrep_iterator(IrrepComponent(psymbed, 2, 1)))
         for symred in [symmetry_reduce, symmetry_reduce_serial, symmetry_reduce_parallel]
-            rhsr = @test_logs (:warn, r"deprecated") symred(hsr, symops_and_amplitudes)
+            rhsr = @test_deprecated symred(hsr, symops_and_amplitudes)
             @test scalartype(rhsr) === ComplexF64
             @test scalartype(typeof(rhsr)) === ComplexF64
             @test valtype(rhsr) === ComplexF64

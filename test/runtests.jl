@@ -38,3 +38,4 @@ include("test_semidirectproductoperation.jl")
 include("test_prettyprintln.jl")
 
 include("test_toolkit.jl")
+include("test_deprecated.jl")

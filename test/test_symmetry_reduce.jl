@@ -255,8 +255,8 @@ end
             @test rhsr2.basis_mapping_amplitude == rhsr1.basis_mapping_amplitude
             @test Matrix(represent(rhsr2, hamiltonian)) == Matrix(represent(rhsr1, hamiltonian))
 
-            # array of (operation, amplitude) tuples: deprecated, warns, same result
-            rhsr3 = @test_logs (:warn, r"deprecated") symred(hsr, collect(zip(symops, amplitudes)); tol=tol)
+            # array of (operation, amplitude) tuples: deprecated, same result
+            rhsr3 = @test_deprecated symred(hsr, collect(zip(symops, amplitudes)); tol=tol)
             @test rhsr3.basis == rhsr1.basis
             @test rhsr3.basis_mapping_index == rhsr1.basis_mapping_index
             @test rhsr3.basis_mapping_amplitude == rhsr1.basis_mapping_amplitude

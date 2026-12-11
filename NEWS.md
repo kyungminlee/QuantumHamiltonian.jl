@@ -1,5 +1,36 @@
 # News
 
+## 0.20.2
+
+* `represent_array` and `represent_dict` are proper deprecations (`@deprecate`, warned
+  with `--depwarn=yes`) in place of an unconditional warning. Use
+  `represent(hs, binary_type, SortedIndexedVector)` and
+  `represent(hs, binary_type, DictIndexedVector)`, or `represent(hs, basis_list, BT)`.
+* Likewise `symmetry_reduce` with an array of `(operation, amplitude)` tuples warns through
+  `Base.depwarn`.
+
+## 0.20.1
+
+* Resolved method ambiguities with Mods and Multisets: `//` takes `Real` and `Complex`
+  divisors, and `-` between an operator and a `Number` or `UniformScaling`.
+* With a single unsigned quantum number, an unsigned vector passed to `represent` is a
+  basis list.
+* Documented `tagtype`; tidied the examples.
+
+## 0.20.0
+
+### Breaking changes
+
+* Removed the exports of the undefined names `get_iterator` and `make_symmetrizer`.
+
+### Other changes
+
+* Five-argument `mul!` for operator representations.
+* `bitwidth(hs, isite)` throws a `BoundsError` for a site out of range.
+* `simplify(::SumOperator; tol)` forwards `tol` to its terms.
+* Every exported name has a docstring; the documentation builds without warnings.
+* Removed commented-out code; fixed the examples and added `examples/Project.toml`.
+
 ## 0.19.1
 
 * Symmetry reduction by a general space group, including nonsymmorphic ones (glide

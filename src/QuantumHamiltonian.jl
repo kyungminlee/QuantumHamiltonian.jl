@@ -24,5 +24,6 @@ include("Symmetry.jl")
 include("Toolkit.jl")
 
 include("prettyprintln.jl")
+include("deprecated.jl")
 
 end

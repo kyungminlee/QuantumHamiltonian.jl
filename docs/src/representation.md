@@ -11,14 +11,10 @@ which uses a binary search, or [`DictIndexedVector`](@ref), which uses a `Dict`.
 
 ```@docs
 represent(::HilbertSpace)
-represent_array(::HilbertSpace)
-represent_dict(::HilbertSpace)
 ```
 You can also explicitly supply a list of basis vectors
 ```@docs
 represent(::HilbertSpace,::Vector{UInt})
-represent_array(::HilbertSpace,::Vector{UInt})
-represent_dict(::HilbertSpace,::Vector{UInt})
 ```
 
 ## OperatorRepresentation
