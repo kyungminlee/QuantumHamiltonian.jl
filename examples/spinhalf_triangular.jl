@@ -66,12 +66,10 @@ function make_triangular_lattice(shape::AbstractMatrix{<:Integer})
             next_nearest_neighbor_bonds=nnnbonds)
 end
 
-# shape = [  1  1; -1  2]  # 3
-# shape = [  2  0;  0  2]  # 4
-# shape = [  3  0;  0  3]  # 9
-shape = [  2  2; -2  4]  # 12
-# shape = [  4  0;  0  4]  # 16
-# shape = [  3  3; -3  6]  # 27 (needs a lot of memory and time)
+# Supercell of 12 sites. Other shapes and their numbers of sites: [1 1; -1 2] (3),
+# [2 0; 0 2] (4), [3 0; 0 3] (9), [4 0; 0 4] (16), and [3 3; -3 6] (27, which needs a lot
+# of memory and time).
+shape = [2 2; -2 4]
 
 
 trilat = make_triangular_lattice(shape)
