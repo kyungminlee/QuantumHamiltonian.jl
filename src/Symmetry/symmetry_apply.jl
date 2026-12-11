@@ -140,7 +140,7 @@ end
 
 function isinvariant(
     hs::AbstractHilbertSpace,
-    symbed::SymmetryEmbedding,
+    symbed::AbstractSymmetryEmbedding,
     op::AbstractOperator
 )
     return all(isinvariant(hs, g, op) for g in generator_elements(symbed))

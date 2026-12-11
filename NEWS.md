@@ -1,5 +1,19 @@
 # News
 
+## 0.19.1
+
+* Symmetry reduction by a general space group, including nonsymmorphic ones (glide
+  planes, screw axes) and irreps of any dimension: `symmetry_reduce(hsr, component)` with
+  a component from `get_irrep_components(embed(lattice, ::SpaceSymmetry))` of
+  LatticeTools 0.13.
+* `isinvariant(hs, symbed, op)` accepts any symmetry embedding with `generator_elements`,
+  including `SpaceSymmetryEmbedding`.
+* New test of the spectra reduced by space groups against the full spectrum (chain with
+  inversion on a bond, p2mg, p4gm, kagome with the origin at a site, P4₁, hcp, diamond,
+  P2₁3).
+* New example `spinhalf_shastry_sutherland.jl`.
+* Requires LatticeTools 0.13.
+
 ## 0.19.0
 
 ### Breaking changes
