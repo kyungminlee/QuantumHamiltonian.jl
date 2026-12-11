@@ -19,8 +19,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
     spin_site = Site([up, dn]);
 
     hs = HilbertSpace([spin_site for i in 1:n_sites]);
-    hss = HilbertSpaceSector(hs, 0)
-    hsr = represent(hss);
+    hsr = represent(hs, [0]);
 
     #translation_group = TranslationGroup([SitePermutation([2,3,4,1])])
     tsym = FiniteTranslationSymmetry(lattice)
@@ -180,8 +179,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
     hs = HilbertSpace([spin_site for i in 1:n_sites]);
 
     let
-        hss = HilbertSpaceSector(hs, 5)
-        hsr = represent(hss)
+        hsr = represent(hs, [5])
         p = SitePermutation([2,3,4,5,6,7,1])
         #translation_group = TranslationGroup(p)
         @test symmetry_apply(hs, p, 0b0000001) == (0b0000010, true)
@@ -197,8 +195,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
     end
 
     let
-        hss = HilbertSpaceSector(hs, -5)
-        hsr = represent(hss)
+        hsr = represent(hs, [-5])
         p = SitePermutation([2,3,4,5,6,7,1])
         @test symmetry_apply(hs, p, 0b0000001) == (0b0000010, true)
 

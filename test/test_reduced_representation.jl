@@ -27,14 +27,13 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
     j1 = sum(σ[i, j] * σ[mod(i, n) + 1 , j] for i in 1:n, j in [:x, :y, :z])
     j2 = sum(σ[i, j] * σ[mod(i+1, n) + 1 , j] for i in 1:n, j in [:x, :y, :z])
     
-    hsr = represent(HilbertSpaceSector(hs, 0))
+    hsr = represent(hs, [0])
     tsym = FiniteTranslationSymmetry(lattice)
     tsymbed = embed(lattice, tsym)
     psym = project(PointSymmetryDatabase.get3d(2), [1 0 0;])
     psymbed = embed(lattice, psym)
     # translation_group = TranslationGroup([Permutation([2,3,4,1])])
     # @test isinvariant(hs, translation_group, j1)
-    # @test isinvariant(HilbertSpaceSector(hs, 0), translation_group, j1)
     
     @testset "RHSR-old implementation" begin
         #rhsr = symmetry_reduce(hsr, translation_group, [0//1])
@@ -297,10 +296,9 @@ end # testset RedOp4
     σ = Dict( (isite, j) => pauli_matrix(hs, isite, j) for isite in 1:n, j in [:x, :y, :z, :+, :-])
     j1 = sum(σ[i, j] * σ[mod(i, n) + 1 , j] for i in 1:n, j in [:x, :y, :z])
     
-    hsr = represent(HilbertSpaceSector(hs, 0))
+    hsr = represent(hs, [0])
     # translation_group = TranslationGroup([Permutation([2,3,4,5,6,7,1])])
     # @test isinvariant(hs, translation_group, j1)
-    # @test isinvariant(HilbertSpaceSector(hs, 0), translation_group, j1)
     
     j1_rep = represent(hsr, j1)
     mat_size = size(j1_rep)
@@ -348,7 +346,7 @@ end
     # j1 = sum(σ[i, j] * σ[mod(i, n) + 1 , j] for i in 1:n, j in [:x, :y, :z])
     # j2 = sum(σ[i, j] * σ[mod(i+1, n) + 1 , j] for i in 1:n, j in [:x, :y, :z])
     
-    # hsr = represent(HilbertSpaceSector(hs, 0))
+    # hsr = represent(hs, [0])
     hsr = represent(hs)
     tsym = FiniteTranslationSymmetry(lattice)
     tsymbed = embed(lattice, tsym)
@@ -356,7 +354,6 @@ end
     psymbed = embed(lattice, psym)
     # translation_group = TranslationGroup([Permutation([2,3,4,1])])
     # @test isinvariant(hs, translation_group, j1)
-    # @test isinvariant(HilbertSpaceSector(hs, 0), translation_group, j1)
     
     @testset "RHSR" begin
         #rhsr = symmetry_reduce(hsr, translation_group, [0//1])

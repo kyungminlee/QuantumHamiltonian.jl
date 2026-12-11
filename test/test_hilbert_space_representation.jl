@@ -15,13 +15,11 @@ using StaticArrays
             basis = DictIndexedVector(basis_list)
             
             hsr1 = represent(hilbert_space, basis_list)
-            # hsr2 = represent(HilbertSpaceSector(hilbert_space, 0))
+            # hsr2 = represent(hilbert_space, [0])
             hsr2 = represent(hilbert_space, [0])
             hsr3 = HilbertSpaceRepresentation(hilbert_space, basis)
-            hsr4 = HilbertSpaceRepresentation(HilbertSpaceSector(hilbert_space, 0), basis)
             @test hsr1 == hsr2
             @test hsr1 == hsr3
-            @test hsr1 == hsr4
             @test basespace(hsr1) === hilbert_space
             @test basespace(typeof(hsr1)) == typeof(basespace(hsr1))
 
@@ -53,8 +51,7 @@ using StaticArrays
             basis = SortedIndexedVector(basis_list)
             @test_throws ArgumentError HilbertSpaceRepresentation(hilbert_space, basis)
             @test_throws ArgumentError represent(hilbert_space, UInt8)
-            @test_throws ArgumentError HilbertSpaceRepresentation(HilbertSpaceSector(hilbert_space, 0), basis)
-            @test_throws ArgumentError represent(HilbertSpaceSector(hilbert_space, 0), UInt8)
+            @test_throws ArgumentError represent(hilbert_space, [0], UInt8)
             @test_throws ArgumentError represent(hilbert_space, [(0,)], UInt8)
             @test dimension(represent(hilbert_space, [(999999999,)])) == 0
         end
@@ -101,10 +98,10 @@ using StaticArrays
                 ]
                 @test all(ibasis == findindex(hsr_all.basis, basis) for (ibasis, basis) in enumerate(hsr_all.basis))
                 @test dimension(hsr_all) == length(hsr_all.basis)
-                @test hsr_all == represent(HilbertSpaceSector(hs, sectors), UInt, BT)
+                @test hsr_all == represent(hs, sectors, UInt, BT)
                 
                 # empty QN
-                @test isempty(represent(HilbertSpaceSector(hs, QN[]), UInt, BT).basis)
+                @test isempty(represent(hs, QN[], UInt, BT).basis)
                 
                 qn_basis = Dict{QN, Vector{UInt}}(
                     ( 2,-2) => [0b1100],
@@ -118,7 +115,7 @@ using StaticArrays
                 
                 # Test each sector explicitly
                 for (qn, basis_list) in qn_basis
-                    hsr = represent(HilbertSpaceSector(hs, qn), UInt, BT)
+                    hsr = represent(hs, [qn], UInt, BT)
                     @test collect(hsr.basis) == basis_list
                     @test all(ib == findindex(hsr.basis, b) for (ib, b) in enumerate(hsr.basis))
                     @test dimension(hsr) == length(hsr.basis)
@@ -127,15 +124,14 @@ using StaticArrays
                 end
                 
                 for qn in sectors
-                    hsr = represent(HilbertSpaceSector(hs, qn), UInt, BT)
+                    hsr = represent(hs, [qn], UInt, BT)
                     @test hsr_all != hsr
                     @test all(ibasis == findindex(hsr.basis, basis) for (ibasis, basis) in enumerate(hsr.basis))
                     @test dimension(hsr) == length(hsr.basis)
                     @test hsr == represent(hs, hsr.basis)
                 end
                 
-                @test represent(HilbertSpaceSector(hs, QN[( 3, 3), ( 3, 1)]), UInt, BT).basis == [0b0001, 0b0010, 0b0101, 0b1001]
-                @test represent(HilbertSpaceSector(hs, Set{QN}([( 3, 3), ( 3, 1)])), UInt, BT).basis == [0b0001, 0b0010, 0b0101, 0b1001]
+                @test represent(hs, QN[( 3, 3), ( 3, 1)], UInt, BT).basis == [0b0001, 0b0010, 0b0101, 0b1001]
                 @test represent(hs, UInt[0b0001, 0b0010, 0b0101, 0b1001], BT).basis == UInt[0b0001, 0b0010, 0b0101, 0b1001]
                 # order
                 # @test represent(hs, UInt[0b0101, 0b0001, 0b0010,0b1001]).basis != UInt[0b0001, 0b0010, 0b0101, 0b1001]

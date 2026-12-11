@@ -147,7 +147,7 @@ using QuantumHamiltonian
             @test_throws ArgumentError QuantumHamiltonian.Toolkit.product_state(hsr, [[1.0, 0.0], [0.0, 1.0], [0.0, 1.0, 0.0], [0.0, 1.0]])
         end
         @testset "sector-rep" begin
-            hssr = represent(HilbertSpaceSector(hs, 0))
+            hssr = represent(hs, [0])
             # 0011, 0101, 0110, 1001, 1010, 1100
             psi1 = QuantumHamiltonian.Toolkit.product_state(hssr, local_states)
             psi2 = zeros(ComplexF64, 6)

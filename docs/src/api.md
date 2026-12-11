@@ -1,5 +1,5 @@
 # API
 
 ```@autodocs
-Modules = [QuantumHamiltonian]
+Modules = [QuantumHamiltonian, QuantumHamiltonian.Toolkit]
 ```

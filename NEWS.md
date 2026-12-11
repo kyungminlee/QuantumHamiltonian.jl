@@ -1,5 +1,13 @@
 # News
 
+## 0.19.0
+
+### Breaking changes
+
+* Removed the deprecated `HilbertSpaceSector`. Pass the quantum numbers to `represent`
+  instead: `represent(hs, [qn])` or `represent(hs, [qn], UInt, DictIndexedVector)` in
+  place of `represent(HilbertSpaceSector(hs, qn))`.
+
 ## 0.18.7
 
 * `symmetry_reduce(hsr, irrep_component)` (and `symmetry_reduce_serial`,

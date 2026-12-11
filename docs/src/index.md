@@ -19,7 +19,7 @@ A schematic for the structure of the package is the following:
 SymmetryGroup → ReducedHilbertSpaceRepresentation → ReducedOperatorRepresentation
 ```
 
-The `HilbertSpace`, `HilbertSpaceSector` and `Operator` implement the abstract
+The `HilbertSpace` and `Operator` implement the abstract
 Hilbert spaces and operators, while the `...Representation`s implement the representations
 of the Hilbert spaces as 𝐂ⁿ (or 𝐑ⁿ), and of operators as n×n matrices.
 

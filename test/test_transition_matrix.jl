@@ -31,7 +31,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix, spin_system
     end
 
     @testset "sectors" begin
-        sectors = Dict(q => represent(HilbertSpaceSector(hs, q)) for q in -n:2:n)
+        sectors = Dict(q => represent(hs, [q]) for q in -n:2:n)
         for q in -n:2:n
             hsr = sectors[q]
             @test transition_matrix(hsr, hsr, heisenberg) == sparse(represent(hsr, heisenberg))
@@ -50,7 +50,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix, spin_system
     end
 
     @testset "symmetry-reduced" begin
-        hsr = represent(HilbertSpaceSector(hs, 0))
+        hsr = represent(hs, [0])
         symops = elements(tsymbed)
         reduced = [symmetry_reduce(hsr, symops, [m[1, 1] for m in irrep(tsymbed, k)]) for k in 1:n]
         for rhsr in reduced
@@ -86,14 +86,14 @@ using QuantumHamiltonian.Toolkit: pauli_matrix, spin_system
         for S in [1//2, 1, 3//2]
             (hs2, spin) = spin_system(3, S)
             for q in quantum_number_sectors(hs2)
-                hsr = represent(HilbertSpaceSector(hs2, q))
+                hsr = represent(hs2, [q])
                 twice_sz = Matrix(represent(hsr, 2 * sum(spin(i, :z) for i in 1:3)))
                 @test twice_sz ≈ q[1] * I
             end
             qs = sort(quantum_number_sectors(hs2))
             for (q1, q2) in zip(qs[1:end-1], qs[2:end])
-                lo = represent(HilbertSpaceSector(hs2, q1))
-                hi = represent(HilbertSpaceSector(hs2, q2))
+                lo = represent(hs2, [q1])
+                hi = represent(hs2, [q2])
                 @test !iszero(transition_matrix(hi, lo, spin(1, :+)))
                 @test iszero(transition_matrix(lo, hi, spin(1, :+)))
             end

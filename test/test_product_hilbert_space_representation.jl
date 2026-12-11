@@ -83,10 +83,8 @@ using QuantumHamiltonian
     @testset "nontrivial" begin
         hs1 = HilbertSpace([spinhalfsite, spinhalfsite, spinhalfsite])
         hs2 = HilbertSpace([spinonesite, spinonesite])
-        hss1 = HilbertSpaceSector(hs1, 0)
-        hss2 = HilbertSpaceSector(hs2, 1)
-        hsr1 = represent(hss1)
-        hsr2 = represent(hss2)
+        hsr1 = represent(hs1, [0])
+        hsr2 = represent(hs2, [1])
 
         phsr = ProductHilbertSpaceRepresentation(hsr1, hsr2)
         @test dimension(phsr) == dimension(hsr1) * dimension(hsr2)

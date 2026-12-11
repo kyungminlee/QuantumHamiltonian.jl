@@ -352,7 +352,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
             # TODO(kyungminlee): Check for bounds error with range.
             
             @testset "error" begin
-                hsr_small = represent(HilbertSpaceSector(hs, 0))
+                hsr_small = represent(hs, [0])
                 opr = represent(hsr_small, σ[2, :x])
                 dim_small = dimension(hsr_small)
                 state = 2im*ones(ComplexF64, dim_small)

@@ -5,7 +5,6 @@ include("test_util.jl")
 include("test_indexedvector.jl")
 
 include("test_hilbert_space.jl")
-include("test_hilbert_space_sector.jl")
 include("test_product_hilbert_space.jl")
 include("test_hilbert_space_mock.jl")
 

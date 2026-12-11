@@ -13,7 +13,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
         hs = HilbertSpace([spin_site, spin_site, spin_site, spin_site])
         σ(i::Integer, j::Symbol) = pauli_matrix(hs, i, j)
         
-        hsr = represent(HilbertSpaceSector(hs, 0))
+        hsr = represent(hs, [0])
         psi = SparseState{Float64, UInt}(UInt(0b0011) => 2.0, UInt(0b0101) => 10.0)
         
         @testset "apply" begin
@@ -137,7 +137,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
             #   field_y = sum(σ(i, :y) for i in 1:n)
             #   field_z = sum(σ(i, :z) for i in 1:n)
             #   @testset "zerosector" begin
-                #     hsr = represent(HilbertSpaceSector(hs, 0))
+                #     hsr = represent(hs, [0])
                 #     H, ϵ = materialize(hsr, heisenberg)
                 #     @test H ≈ [ 0  2  0  0  2  0;
                 #                 2 -4  2  2  0  2;
