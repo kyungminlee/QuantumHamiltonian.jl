@@ -6,4 +6,6 @@ QuantumHamiltonian = "ca2024c7-d5ca-47dc-aafc-db87cbdab76e"
 StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
 
 [compat]
+Arpack = "0.5"
 Documenter = "1"
+StaticArrays = "1"
