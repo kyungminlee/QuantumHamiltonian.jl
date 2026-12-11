@@ -12,7 +12,7 @@ n_sites = n1 * n2;
 
 unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
 addsite!(unitcell, "Spin", FractCoord([0, 0], [0.0, 0.0]))
-lattice = make_lattice(unitcell, [n1 0; 0 n2])
+lattice = makelattice(unitcell, [n1 0; 0 n2])
 tsym = FiniteTranslationSymmetry(lattice)
 psym = project(PointSymmetryDatabase.get(13), [1 0 0; 0 1 0])  # inversion symmetry
 tsymbed = embed(lattice, tsym)
@@ -52,12 +52,12 @@ if true
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
         hssr = represent(hs, [qn], UInt, DictIndexedVector)
-        for tsym_irrep_index in 1:num_irreps(tsym)
+        for tsym_irrep_index in 1:numirreps(tsym)
             tsic = IrrepComponent(tsymbed, tsym_irrep_index, 1)
             rhssr = symmetry_reduce_serial(hssr, tsic)
             rhssr2 = symmetry_reduce_parallel(hssr, tsic)
             dimension(rhssr) == 0 && continue
-            println("- QN: $qn\ttsym: $tsym_irrep_index/$(num_irreps(tsym))\tdimension: $(dimension(rhssr))")
+            println("- QN: $qn\ttsym: $tsym_irrep_index/$(numirreps(tsym))\tdimension: $(dimension(rhssr))")
             m = Matrix(represent(rhssr, j1))
             m2 = Matrix(represent(rhssr2, j1))
             append!(alleigenvalues2, eigvals(Hermitian(m)))
@@ -81,13 +81,13 @@ if false
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
         hssr = represent(hs, [qn], UInt, DictIndexedVector);
-        for psym_irrep_index in 1:num_irreps(psym)
+        for psym_irrep_index in 1:numirreps(psym)
             for psym_irrep_compo in 1:irrep_dimension(psym, psym_irrep_index)
                 psic = IrrepComponent(psymbed, psym_irrep_index, psym_irrep_compo)
                 rhssr = symmetry_reduce_serial(hssr, psic)
                 rhssr2 = symmetry_reduce_parallel(hssr, psic)
                 dimension(rhssr) == 0 && continue
-                println("- QN: $qn\tpsym: $psym_irrep_index/$(num_irreps(psym))\t$psym_irrep_compo/$(irrep_dimension(psym, psym_irrep_index))\tdimension:$(dimension(rhssr))")
+                println("- QN: $qn\tpsym: $psym_irrep_index/$(numirreps(psym))\t$psym_irrep_compo/$(irrep_dimension(psym, psym_irrep_index))\tdimension:$(dimension(rhssr))")
                 m = Matrix(represent(rhssr, j1))
                 m2 = Matrix(represent(rhssr2, j1))
                 append!(alleigenvalues2, eigvals(Hermitian(m)))
@@ -113,10 +113,10 @@ let
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
         hssr = represent(hs, [qn], UInt, DictIndexedVector);
-        for tsym_irrep_index in 1:num_irreps(tsym)
+        for tsym_irrep_index in 1:numirreps(tsym)
             tsic = IrrepComponent(tsymbed, tsym_irrep_index, 1)
             psym_little = little_symmetry(tsic, psymbed)
-            for psym_irrep_index in 1:num_irreps(psym_little)
+            for psym_irrep_index in 1:numirreps(psym_little)
                 for psym_irrep_compo in 1:irrep_dimension(psym_little, psym_irrep_index)
                     psic = IrrepComponent(psym_little, psym_irrep_index, psym_irrep_compo)
                     ssic = SymmorphicIrrepComponent(tsic, psic)
@@ -126,10 +126,10 @@ let
 
 
                     print("- QN: $qn")
-                    print("\ttsym: $tsym_irrep_index/$(num_irreps(tsym))")
+                    print("\ttsym: $tsym_irrep_index/$(numirreps(tsym))")
                     print("\tk: $(fractional_momentum(tsym, tsym_irrep_index))")
                     print("\tpsym: $(symmetry(psym_little).hermann_mauguin)")
-                    print("\t$psym_irrep_index/$(num_irreps(psym_little))")
+                    print("\t$psym_irrep_index/$(numirreps(psym_little))")
                     print("\tdimension:$(dimension(rhssr))")
                     println()
                     m = Matrix(represent(rhssr, j1))
@@ -160,9 +160,9 @@ let
             rhssr2 = symmetry_reduce_parallel(hssr, ssic)
             dimension(rhssr) == 0 && continue
             print("- QN: $qn")
-            print("\ttsym: $(ssic.normal.irrep_index)/$(num_irreps(tsym))")
+            print("\ttsym: $(ssic.normal.irrep_index)/$(numirreps(tsym))")
             print("\tpsym: $(symmetry(ssic.rest.symmetry).hermann_mauguin)")
-            print("\t$(ssic.rest.irrep_index)/$(num_irreps(ssic.rest.symmetry))")
+            print("\t$(ssic.rest.irrep_index)/$(numirreps(ssic.rest.symmetry))")
             print("\tdimension:$(dimension(rhssr))")
             println()
             m = Matrix(represent(rhssr, j1))

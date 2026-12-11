@@ -20,7 +20,7 @@ n_sites = n1 * n2;
 
 unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
 addsite!(unitcell, "Spin", FractCoord([0, 0], [0.0, 0.0]))
-lattice = make_lattice(unitcell, [n1 0; 0 n2])
+lattice = makelattice(unitcell, [n1 0; 0 n2])
 tsym = FiniteTranslationSymmetry(lattice)
 psym = project(PointSymmetryDatabase.get(13), [1 0 0; 0 1 0])  # inversion symmetry
 

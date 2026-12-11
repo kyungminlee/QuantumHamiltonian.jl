@@ -10,7 +10,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix, spin_system
     n = 4
     unitcell = makeunitcell(1.0; SiteType=String)
     addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-    lattice = make_lattice(unitcell, n)
+    lattice = makelattice(unitcell, n)
     tsymbed = embed(lattice, FiniteTranslationSymmetry(lattice))
 
     spin_site = Site([State("Up", 1), State("Dn", -1)])

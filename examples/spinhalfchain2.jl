@@ -9,7 +9,7 @@ n_sites = 6;
 
 unitcell = makeunitcell(1.0; SiteType=String)
 addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-lattice = make_lattice(unitcell, n_sites)
+lattice = makelattice(unitcell, n_sites)
 tsym = FiniteTranslationSymmetry(lattice)
 psym = project(PointSymmetryDatabase.get(2), [1 0 0;])  # inversion symmetry
 tsymbed = embed(lattice, tsym)
@@ -40,7 +40,7 @@ let
     for qn in quantum_number_sectors(hs)
         hssr = represent(hs, [qn], UInt, DictIndexedVector);
 
-        for tsym_irrep_index in 1:num_irreps(tsym)
+        for tsym_irrep_index in 1:numirreps(tsym)
 
             tsic = IrrepComponent(tsymbed, tsym_irrep_index, 1)
 
@@ -69,7 +69,7 @@ let
     alleigenvalues2 = Float64[]
     for qn in quantum_number_sectors(hs)
         hssr = represent(hs, [qn], UInt, DictIndexedVector);
-        for psym_irrep_index in 1:num_irreps(psym)
+        for psym_irrep_index in 1:numirreps(psym)
             @show irrep_dimension(psym, psym_irrep_index)
             for psym_irrep_compo in 1:irrep_dimension(psym, psym_irrep_index)
                 psic = IrrepComponent(psymbed, psym_irrep_index, psym_irrep_compo)
@@ -96,11 +96,11 @@ let
     for qn in quantum_number_sectors(hs)
         hssr = represent(hs, [qn], UInt, DictIndexedVector);
 
-        for tsym_irrep_index in 1:num_irreps(tsym)
+        for tsym_irrep_index in 1:numirreps(tsym)
             tsic = IrrepComponent(tsymbed, tsym_irrep_index, 1)
             psym_little = little_symmetry(tsic, psymbed)
-            @show num_irreps(psym_little)
-            for psym_irrep_index in 1:num_irreps(psym_little)
+            @show numirreps(psym_little)
+            for psym_irrep_index in 1:numirreps(psym_little)
                 for psym_irrep_compo in 1:irrep_dimension(psym_little, psym_irrep_index)
                     psic = IrrepComponent(psym_little, psym_irrep_index, psym_irrep_compo)
                     ssic = SymmorphicIrrepComponent(tsic, psic)

@@ -11,7 +11,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
 
     unitcell = makeunitcell(1.0; SiteType=String)
     addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-    lattice = make_lattice(unitcell, n_sites)
+    lattice = makelattice(unitcell, n_sites)
 
     QN = Tuple{Int}
     up = State("Up", 1);
@@ -168,7 +168,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
     n_sites = 7;
     unitcell = makeunitcell(1.0; SiteType=String)
     addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-    lattice = make_lattice(unitcell, n_sites)
+    lattice = makelattice(unitcell, n_sites)
 
     QN = Tuple{Int}
     up = State("Up", 1);
@@ -221,7 +221,7 @@ end
 
     unitcell = makeunitcell(1.0; SiteType=String)
     addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-    lattice = make_lattice(unitcell, n_sites)
+    lattice = makelattice(unitcell, n_sites)
 
     tsymbed = embed(lattice, FiniteTranslationSymmetry(lattice))
     psymbed = embed(lattice, project(PointSymmetryDatabase.find("-1"), [1 0 0;]))
@@ -283,7 +283,7 @@ end
 
     unitcell = makeunitcell(1.0; SiteType=String)
     addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-    lattice = make_lattice(unitcell, n_sites)
+    lattice = makelattice(unitcell, n_sites)
 
     tsymbed = embed(lattice, FiniteTranslationSymmetry(lattice))
     psymbed = embed(lattice, project(PointSymmetryDatabase.find("-1"), [1 0 0;]))

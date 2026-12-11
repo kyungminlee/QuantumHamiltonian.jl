@@ -82,14 +82,14 @@ using LatticeTools
     # chain with two sites per unit cell, inversion centre on a bond
     function make_chain(n::Integer)
         unitcell = make_sites(reshape([1.0], 1, 1), [[0.0], [0.25]])
-        return (make_lattice(unitcell, reshape([n], 1, 1)), RSO[operation_about(reshape([-1], 1, 1), [1//8])])
+        return (makelattice(unitcell, reshape([n], 1, 1)), RSO[operation_about(reshape([-1], 1, 1), [1//8])])
     end
 
     # general position of p2mg: glide plane
     function make_p2mg(shape)
         unitcell = make_sites([1.0 0.0; 0.0 1.3], [[0.1, 0.2], [0.9, 0.8], [0.4, 0.2], [0.6, 0.8]])
         generators = RSO[SpaceOperation([1 0; 0 -1], [1//2, 0//1]), SpaceOperation([-1 0; 0 -1], [0//1, 0//1])]
-        return (make_lattice(unitcell, shape), generators)
+        return (makelattice(unitcell, shape), generators)
     end
 
     # Shastry-Sutherland lattice, p4gm
@@ -97,7 +97,7 @@ using LatticeTools
         x = 0.2
         unitcell = make_sites([1.0 0.0; 0.0 1.0], [[x, x + 0.5], [1 - x, 0.5 - x], [0.5 - x, x], [x + 0.5, 1 - x]])
         generators = RSO[SpaceOperation([0 -1; 1 0], [0//1, 0//1]), SpaceOperation([-1 0; 0 1], [1//2, 1//2])]
-        return (make_lattice(unitcell, shape), generators)
+        return (makelattice(unitcell, shape), generators)
     end
 
     # kagome lattice with the origin at a site: the sixfold axis is at [1/2, 0]
@@ -105,7 +105,7 @@ using LatticeTools
         unitcell = make_sites([1 -0.5; 0 0.5*sqrt(3.0)], [[0.0, 0.0], [0.0, 0.5], [0.5, 0.5]])
         psym = PointSymmetryDatabase.find2d("6mm")
         generators = RSO[operation_about(x.matrix, [1//2, 0//1]) for x in generator_elements(psym)]
-        return (make_lattice(unitcell, shape), generators)
+        return (makelattice(unitcell, shape), generators)
     end
 
     # fourfold screw axis, P4_1
@@ -114,7 +114,7 @@ using LatticeTools
             [1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.7],
             [[0.1, 0.2, 0.05], [0.8, 0.1, 0.3], [0.9, 0.8, 0.55], [0.2, 0.9, 0.8]],
         )
-        return (make_lattice(unitcell, shape), RSO[SpaceOperation([0 -1 0; 1 0 0; 0 0 1], [0//1, 0//1, 1//4])])
+        return (makelattice(unitcell, shape), RSO[SpaceOperation([0 -1 0; 1 0 0; 0 0 1], [0//1, 0//1, 1//4])])
     end
 
     # hexagonal close-packed, P6_3/mmc
@@ -125,7 +125,7 @@ using LatticeTools
         )
         psym = PointSymmetryDatabase.find3d("6/mmm")
         generators = find_space_operations(unitcell, [x.matrix for x in elements(psym)], ([0, 0, 0], [0, 0, 1//2]))
-        return (make_lattice(unitcell, shape), generators)
+        return (makelattice(unitcell, shape), generators)
     end
 
     # diamond, Fd-3m, in the primitive cell of the face-centred cubic lattice
@@ -135,7 +135,7 @@ using LatticeTools
         psym = PointSymmetryDatabase.find3d("m-3m")
         matrices = [Matrix{Int}(inv(A) * x.matrix * A) for x in elements(psym)]
         generators = find_space_operations(unitcell, matrices, ([0, 0, 0], [1//4, 1//4, 1//4]))
-        return (make_lattice(unitcell, shape), generators)
+        return (makelattice(unitcell, shape), generators)
     end
 
     # Wyckoff position 4a of P2_13
@@ -149,7 +149,7 @@ using LatticeTools
             SpaceOperation([0 0 1; 1 0 0; 0 1 0], [0//1, 0//1, 0//1]),
             SpaceOperation([-1 0 0; 0 -1 0; 0 0 1], [1//2, 0//1, 1//2]),
         ]
-        return (make_lattice(unitcell, shape), generators)
+        return (makelattice(unitcell, shape), generators)
     end
 
     cube2 = [2 0 0; 0 2 0; 0 0 2]

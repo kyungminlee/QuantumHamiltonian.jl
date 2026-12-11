@@ -57,7 +57,7 @@ using LatticeTools
     function make_chain(n::Integer)
         unitcell = makeunitcell(1.0; SiteType=String)
         addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-        lattice = make_lattice(unitcell, n)
+        lattice = makelattice(unitcell, n)
         psym = project(PointSymmetryDatabase.find("-1"), [1 0 0;])
         return (lattice, psym)
     end
@@ -65,7 +65,7 @@ using LatticeTools
     function make_square(n::Integer)
         unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
         addsite!(unitcell, "Spin", FractCoord([0, 0], [0.0, 0.0]))
-        lattice = make_lattice(unitcell, [n 0; 0 n])
+        lattice = makelattice(unitcell, [n 0; 0 n])
         psym = PointSymmetryDatabase.find2d("4mm")
         return (lattice, psym)
     end
@@ -73,7 +73,7 @@ using LatticeTools
     function make_triangular(n::Integer)
         unitcell = makeunitcell([1 -0.5; 0 0.5*sqrt(3.0)]; SiteType=String)
         addsite!(unitcell, "Spin", FractCoord([0, 0], [0.0, 0.0]))
-        lattice = make_lattice(unitcell, [n 0; 0 n])
+        lattice = makelattice(unitcell, [n 0; 0 n])
         psym = PointSymmetryDatabase.find2d("6mm")
         return (lattice, psym)
     end
@@ -83,7 +83,7 @@ using LatticeTools
         addsite!(unitcell, "A", carte2fract(unitcell, [0.5, 0.0]))
         addsite!(unitcell, "B", carte2fract(unitcell, [0.25, 0.25*sqrt(3.0)]))
         addsite!(unitcell, "C", carte2fract(unitcell, [0.5+0.25, 0.25*sqrt(3.0)]))
-        lattice = make_lattice(unitcell, [n 0; 0 n])
+        lattice = makelattice(unitcell, [n 0; 0 n])
         psym = PointSymmetryDatabase.find2d("6mm")
         return (lattice, psym)
     end
@@ -92,7 +92,7 @@ using LatticeTools
     function make_cubic(shape::AbstractMatrix{<:Integer}, point_group::AbstractString)
         unitcell = makeunitcell([1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0]; SiteType=String)
         addsite!(unitcell, "Spin", FractCoord([0, 0, 0], [0.0, 0.0, 0.0]))
-        lattice = make_lattice(unitcell, shape)
+        lattice = makelattice(unitcell, shape)
         psym = PointSymmetryDatabase.find(point_group)
         return (lattice, psym)
     end

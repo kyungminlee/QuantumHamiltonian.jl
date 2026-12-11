@@ -8,7 +8,7 @@ n_sites = 7;
 
 unitcell = makeunitcell(1.0; SiteType=String)
 addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-lattice = make_lattice(unitcell, n_sites)
+lattice = makelattice(unitcell, n_sites)
 tsym = FiniteTranslationSymmetry(lattice)
 
 Sx = sum(σ(i,:x) for i in 1:n_sites)

@@ -36,7 +36,7 @@ hs_rep = represent(hs, [0], UInt, DictIndexedVector) # Use Dict{UInt, Int} for b
 
 unitcell = makeunitcell(1.0; SiteType=String)
 addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-lattice = make_lattice(unitcell, 8)
+lattice = makelattice(unitcell, 8)
 tsymbed = translation_symmetry_embedding(lattice)
 
 ks = symmetry(tsymbed).fractional_momenta

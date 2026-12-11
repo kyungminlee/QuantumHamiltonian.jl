@@ -14,7 +14,7 @@ n_sites = n1 * n2;
 
 unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
 addsite!(unitcell, "Spin", FractCoord([0, 0], [0.0, 0.0]))
-lattice = make_lattice(unitcell, [n1 0; 0 n2])
+lattice = makelattice(unitcell, [n1 0; 0 n2])
 tsym = FiniteTranslationSymmetry(lattice)
 psym = project(PointSymmetryDatabase.get(13), [1 0 0; 0 1 0])  # inversion symmetry
 
@@ -55,8 +55,8 @@ function myshow(io::IO, ssic::SymmorphicIrrepComponent)
 
     kf = tsym.fractional_momenta[ssic.normal.irrep_index]
     k = tsymbed.lattice.unitcell.reducedreciprocallatticevectors * kf
-    @printf(io, "%8d%8d", ssic.normal.irrep_index, num_irreps(tsym))
-    @printf(io, "%16s%8s%8d", k, psym.hermann_mauguin, num_irreps(psym))
+    @printf(io, "%8d%8d", ssic.normal.irrep_index, numirreps(tsym))
+    @printf(io, "%16s%8s%8d", k, psym.hermann_mauguin, numirreps(psym))
     @printf(io, "%8d%8d\n", ssic.rest.irrep_index, ssic.rest.irrep_component)
 end
 

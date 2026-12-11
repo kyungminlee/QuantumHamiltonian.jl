@@ -9,7 +9,7 @@ n_sites = 7;
 
 unitcell = makeunitcell(1.0; SiteType=String)
 addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-lattice = make_lattice(unitcell, n_sites)
+lattice = makelattice(unitcell, n_sites)
 tsym = FiniteTranslationSymmetry(lattice)
 tsymbed = embed(lattice, tsym)
 
@@ -41,7 +41,7 @@ end
 # All momentum sectors of the 2Sz = 1 sector
 hsr = represent(hs, [1], UInt, DictIndexedVector);
 
-for tsym_irrep_index in 1:num_irreps(tsym)
+for tsym_irrep_index in 1:numirreps(tsym)
     rhsr = symmetry_reduce_serial(hsr, IrrepComponent(tsymbed, tsym_irrep_index))
     j1_redrep = represent(rhsr, j1)
     m =  Matrix(j1_redrep)
@@ -53,7 +53,7 @@ psym = project(PointSymmetryDatabase.get(2), [1 0 0;])  # inversion symmetry
 @show psym.hermann_mauguin
 
 @show iscompatible(tsym, psym)
-for tsym_irrep_index in 1:num_irreps(tsym)
+for tsym_irrep_index in 1:numirreps(tsym)
     psym_little = little_symmetry(tsym, tsym_irrep_index, psym)
     @assert iscompatible(tsym, tsym_irrep_index, psym_little)
     @show psym_little.hermann_mauguin

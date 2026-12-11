@@ -22,7 +22,7 @@ addsite!(unitcell, "A", FractCoord([x, x + 0.5]))
 addsite!(unitcell, "B", FractCoord([1 - x, 0.5 - x]))
 addsite!(unitcell, "C", FractCoord([0.5 - x, x]))
 addsite!(unitcell, "D", FractCoord([x + 0.5, 1 - x]))
-lattice = make_lattice(unitcell, [2 0; 0 2])
+lattice = makelattice(unitcell, [2 0; 0 2])
 n_sites = numsites(lattice.supercell)
 
 # pairs of sites at a given distance, with periodic boundary conditions

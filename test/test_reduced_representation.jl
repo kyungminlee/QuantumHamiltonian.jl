@@ -15,7 +15,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
     n = 4
     unitcell = makeunitcell(1.0; SiteType=String)
     addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-    lattice = make_lattice(unitcell, n)
+    lattice = makelattice(unitcell, n)
     
     # Test State and Site
     up = State("Up", 1)
@@ -261,7 +261,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
         @test isapprox(j1_mat, adjoint(j1_mat); atol=tol)
         eigenvalues1 = eigvals(Hermitian(j1_mat))
         eigenvalues2 = Float64[]
-        for tsym_irrep_index in 1:num_irreps(tsym)
+        for tsym_irrep_index in 1:numirreps(tsym)
             rhsr = symmetry_reduce(hsr, IrrepComponent(tsymbed, tsym_irrep_index))
             
             j1_redrep = represent(rhsr, j1)
@@ -281,7 +281,7 @@ end # testset RedOp4
     n = 7
     unitcell = makeunitcell(1.0; SiteType=String)
     addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-    lattice = make_lattice(unitcell, n)
+    lattice = makelattice(unitcell, n)
     
     tol = Base.rtoldefault(Float64)
     spin_site = Site([State("Up", 1), State("Dn",-1)])
@@ -325,8 +325,8 @@ end
     shape = [3 0; 0 3]
     unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
     addsite!(unitcell, "Spin", FractCoord([0, 0], [0.0, 0.0]))
-    lattice = make_lattice(unitcell, shape)
-    n = numsite(lattice.supercell)
+    lattice = makelattice(unitcell, shape)
+    n = numsites(lattice.supercell)
     
     # Test State and Site
     up = State("Up", 1)
@@ -544,7 +544,7 @@ end
     n = 6
     unitcell = makeunitcell(1.0; SiteType=String)
     addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
-    lattice = make_lattice(unitcell, n)
+    lattice = makelattice(unitcell, n)
     tsymbed = embed(lattice, FiniteTranslationSymmetry(lattice))
 
     spin_site = Site([State("Up", 1), State("Dn", -1)])
@@ -561,7 +561,7 @@ end
     hsr = represent(hs)
     hamiltonian_dense = Matrix(represent(hsr, hamiltonian))
 
-    for irrep_index in 1:num_irreps(tsymbed)
+    for irrep_index in 1:numirreps(tsymbed)
         rhsr = symmetry_reduce(hsr, IrrepComponent(tsymbed, irrep_index, 1))
         dim = dimension(rhsr)
         dim > 0 || continue

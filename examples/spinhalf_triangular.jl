@@ -28,7 +28,7 @@ function make_triangular_lattice(shape::AbstractMatrix{<:Integer})
     nnbondtypes = [ [1, 0], [1, 1], [0, 1] ]
     nnnbondtypes = [ [ 2, 1], [ 1, 2], [-1, 1] ]
 
-    lattice = make_lattice(unitcell, shape)
+    lattice = makelattice(unitcell, shape)
     hypercube = lattice.hypercube
     supercell = lattice.supercell
     tsym = FiniteTranslationSymmetry(lattice)
