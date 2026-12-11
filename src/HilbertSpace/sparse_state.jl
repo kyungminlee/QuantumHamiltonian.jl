@@ -165,7 +165,7 @@ function Base.:(\)(lhs::S1, rhs::SparseState{S2, BR}) where {S1<:Number, S2<:Num
     return SparseState(Dict(k => lhs \ v for (k, v) in rhs.components))
 end
 
-function Base.:(//)(lhs::SparseState{S1, BR}, rhs::S2) where {S1, S2<:Number, BR}
+function Base.:(//)(lhs::SparseState{S1, BR}, rhs::S2) where {S1, S2<:Union{Real, Complex}, BR}
     return SparseState(Dict(k => v // rhs for (k, v) in lhs.components))
 end
 

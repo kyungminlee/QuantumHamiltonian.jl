@@ -126,7 +126,7 @@ function Base.:(/)(lhs::PureOperator{S1, BR}, rhs::S2) where {S1<:Number, S2<:Nu
     return PureOperator(lhs.bitmask, lhs.bitrow, lhs.bitcol, lhs.amplitude / rhs)
 end
 
-function Base.:(//)(lhs::PureOperator{S1, BR}, rhs::S2) where {S1<:Number, S2<:Number, BR}
+function Base.:(//)(lhs::PureOperator{S1, BR}, rhs::S2) where {S1<:Number, S2<:Union{Real, Complex}, BR}
     return PureOperator(lhs.bitmask, lhs.bitrow, lhs.bitcol, lhs.amplitude // rhs)
 end
 

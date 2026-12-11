@@ -61,7 +61,7 @@ Base.:(*)(lhs::Number, rhs::SumOperator) = SumOperator(lhs .* rhs.terms)
 Base.:(*)(lhs::SumOperator, rhs::Number) = SumOperator(lhs.terms .* rhs)
 Base.:(\)(lhs::Number, rhs::SumOperator) = SumOperator(lhs .\ rhs.terms)
 Base.:(/)(lhs::SumOperator, rhs::Number) = SumOperator(lhs.terms ./ rhs)
-Base.:(//)(lhs::SumOperator, rhs::Number) = SumOperator(lhs.terms .// rhs)
+Base.:(//)(lhs::SumOperator, rhs::Union{Real, Complex}) = SumOperator(lhs.terms .// rhs)
 
 # === 4/6 Operator Products ===
 

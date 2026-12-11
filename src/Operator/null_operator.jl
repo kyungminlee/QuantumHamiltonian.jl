@@ -23,7 +23,7 @@ Base.:(*)(::Number, ::NullOperator)::NullOperator = NullOperator()
 Base.:(*)(::NullOperator, ::Number)::NullOperator = NullOperator()
 Base.:(\)(::Number, ::NullOperator)::NullOperator = NullOperator()
 Base.:(/)(::NullOperator, ::Number)::NullOperator = NullOperator()
-Base.:(//)(::NullOperator, ::Number)::NullOperator = NullOperator()
+Base.:(//)(::NullOperator, ::Union{Real, Complex})::NullOperator = NullOperator()
 
 Base.:(+)(::NullOperator, ::NullOperator) = NullOperator()
 Base.:(+)(lhs::AbstractOperator, ::NullOperator) = lhs

@@ -35,8 +35,8 @@ for qn in quantum_number_sectors(hs)
         m =  Matrix(j1_redrep)
         println("m = ")
         display(m)
+    end
 end
-end # for qn
 
 # All momentum sectors of the 2Sz = 1 sector
 hsr = represent(hs, [1], UInt, DictIndexedVector);

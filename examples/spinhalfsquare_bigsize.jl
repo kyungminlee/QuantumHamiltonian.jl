@@ -137,8 +137,8 @@ let
                     append!(alleigenvalues2, eigvals(Hermitian(m)))
                     append!(alleigenvalues3, eigvals(Hermitian(m2)))
                 end
-            end # for psym_irrep_index
-        end # for tsym_irrep_index
+            end
+        end
     end
     sort!(alleigenvalues2)
     sort!(alleigenvalues3)
@@ -169,7 +169,7 @@ let
             m2 = Matrix(represent(rhssr2, j1))
             append!(alleigenvalues2, eigvals(Hermitian(m)))
             append!(alleigenvalues3, eigvals(Hermitian(m2)))
-        end # for tsym_irrep_index
+        end
     end
     sort!(alleigenvalues2)
     sort!(alleigenvalues3)

@@ -162,6 +162,16 @@ function represent(
     return HilbertSpaceRepresentation(basespace(hs), basis)
 end
 
+# With a single unsigned quantum number, a vector of unsigned integers is read as a basis
+# list. Pass the quantum numbers as one-tuples to select sectors instead.
+function represent(
+    hs::AbstractHilbertSpace{Tuple{I}},
+    basis_list::AbstractVector{I},
+    ::Type{BT}=SortedIndexedVector
+) where {I<:Unsigned, BT<:AbstractIndexedVector}
+    return HilbertSpaceRepresentation(basespace(hs), BT(basis_list))
+end
+
 
 # COV_EXCL_START
 

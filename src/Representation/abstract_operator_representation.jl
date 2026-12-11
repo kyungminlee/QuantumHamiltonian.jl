@@ -140,7 +140,7 @@ function Base.:(\)(lhs::Number, rhs::AbstractOperatorRepresentation)
     return represent(get_space(rhs), lhs \ rhs.operator)
 end
 
-function Base.:(//)(lhs::AbstractOperatorRepresentation, rhs::Number)
+function Base.:(//)(lhs::AbstractOperatorRepresentation, rhs::Union{Real, Complex})
     return represent(get_space(lhs), lhs.operator // rhs)
 end
 

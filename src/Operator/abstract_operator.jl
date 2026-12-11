@@ -45,8 +45,8 @@ bintype(lhs::AbstractOperator{S}) where S = bintype(typeof(lhs))::DataType
 
 
 Base.:(-)(lhs::AbstractOperator, rhs::AbstractOperator) = (lhs) + (-rhs)
-Base.:(-)(lhs, rhs::AbstractOperator) = (lhs) + (-rhs)
-Base.:(-)(lhs::AbstractOperator, rhs) = (lhs) + (-rhs)
+Base.:(-)(lhs::Union{Number, LinearAlgebra.UniformScaling}, rhs::AbstractOperator) = (lhs) + (-rhs)
+Base.:(-)(lhs::AbstractOperator, rhs::Union{Number, LinearAlgebra.UniformScaling}) = (lhs) + (-rhs)
 
 Base.:(+)(op::AbstractOperator) = op
 

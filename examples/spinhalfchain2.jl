@@ -112,8 +112,8 @@ let
                     m = Matrix(represent(rhssr, j1))
                     append!(alleigenvalues2, eigvals(Hermitian(m)))
                 end
-            end # for psym_irrep_index
-        end # for tsym_irrep_index
+            end
+        end
     end
     sort!(alleigenvalues2)
 

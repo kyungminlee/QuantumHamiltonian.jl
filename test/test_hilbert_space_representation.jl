@@ -133,4 +133,14 @@ using StaticArrays
             end
         end
     end # tJ
+
+    @testset "unsigned quantum number" begin
+        site = Site([State("a", (UInt(0),)), State("b", (UInt(1),))])
+        hs = HilbertSpace([site, site])
+        @test qntype(hs) == Tuple{UInt}
+        # an unsigned vector is a basis list, and one-tuples select sectors
+        @test get_basis_list(represent(hs, UInt[0b01, 0b10])) == UInt[0b01, 0b10]
+        @test get_basis_list(represent(hs, UInt[0b11], DictIndexedVector)) == UInt[0b11]
+        @test get_basis_list(represent(hs, [(UInt(1),)])) == UInt[0b01, 0b10]
+    end
 end

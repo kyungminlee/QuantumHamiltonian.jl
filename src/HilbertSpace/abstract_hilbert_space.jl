@@ -19,6 +19,14 @@ The concrete types are [`HilbertSpace`](@ref) and [`ProductHilbertSpace`](@ref).
 abstract type AbstractHilbertSpace{QN<:Tuple{Vararg{AbstractQuantumNumber}}} end
 
 qntype(::T) where {T<:AbstractHilbertSpace} = qntype(T)
+"""
+    tagtype(x, strategy::Val)
+
+Return the type of the tags that the tag strategy `strategy` assigns to basis states of
+`x`, a Hilbert space or a Hilbert space representation, or its type. Tags group basis
+states into blocks for [`decompose`](@ref). With `Val(:QuantumNumberAsTag)`, the tag of a
+basis state is its quantum number, and the tag type is the [`qntype`](@ref).
+"""
 tagtype(::T, strategy::Val) where {T<:AbstractHilbertSpace} = tagtype(T, strategy)
 
 qntype(::Type{<:AbstractHilbertSpace{QN}}) where {QN} = QN
