@@ -23,7 +23,10 @@ return the tuple `(new_bitrep, new_amplitude)`. The supported operations are
 - `DirectProductOperation`, `ProductOperation`: the factors are applied from right to left,
 - `SemidirectProductOperation`: the normal part, then the rest, is applied.
 
-For an operator, return the transformed operator. Only `SitePermutation` is supported.
+For an operator `op`, return the transformed operator `g op g⁻¹`. The supported operations
+are `SitePermutation`, [`LocalGeneralizedPermutation`](@ref), `Phase` (which leaves the
+operator as it is), and the products of them. The scalar type of the result is complex
+if the operation contains a [`LocalGeneralizedPermutation`](@ref).
 """
 function symmetry_apply end
 
@@ -146,6 +149,56 @@ function symmetry_apply(
     bc, _ = symmetry_apply(hs, permutation, op.bitcol)
     am = op.amplitude
     return PureOperator{S, BR}(bm, br, bc, am)
+end
+
+function symmetry_apply(
+    hs::AbstractHilbertSpace,
+    perm::LocalGeneralizedPermutation,
+    op::PureOperator{S, BR}
+) where {S<:Number, BR<:Unsigned}
+    if numsites(hs) != length(perm.operations)
+        throw(ArgumentError("number of sites should match"))
+    end
+    S2 = promote_type(S, ComplexF64)
+    bitrow, bitcol = op.bitrow, op.bitcol
+    amplitude::S2 = op.amplitude
+    for (isite, gp) in enumerate(perm.operations)
+        sitemask = get_bitmask(hs, isite, BR)
+        m = op.bitmask & sitemask
+        iszero(m) && continue
+        if m != sitemask
+            throw(ArgumentError("bitmask of the operator covers site $isite only partially"))
+        end
+        site = get_site(hs, isite)
+        if dimension(site) != length(gp.map)
+            throw(ArgumentError("dimension mismatch at site $isite: $(dimension(site)) != $(length(gp.map))"))
+        end
+        offset = bitoffset(hs, isite)
+        r = get_state_index(site, (bitrow & sitemask) >> offset)
+        c = get_state_index(site, (bitcol & sitemask) >> offset)
+        # g |r⟩⟨c| g⁻¹ = ϕ(r) ϕ(c)* |g(r)⟩⟨g(c)|
+        amplitude = gp.phase[r](inv(gp.phase[c])(amplitude))
+        bitrow = (bitrow & ~sitemask) | (compress(site, gp.map[r], BR) << offset)
+        bitcol = (bitcol & ~sitemask) | (compress(site, gp.map[c], BR) << offset)
+    end
+    return PureOperator{S2, BR}(op.bitmask, bitrow, bitcol, amplitude)
+end
+
+symmetry_apply(::AbstractHilbertSpace, ::Phase, op::PureOperator) = op
+
+function symmetry_apply(
+    hs::AbstractHilbertSpace,
+    dop::Union{DirectProductOperation, ProductOperation},
+    op::PureOperator
+)
+    for symop in reverse(dop.operations)  # (ABC) O (ABC)⁻¹ = A(B(C O C⁻¹)B⁻¹)A⁻¹
+        op = symmetry_apply(hs, symop, op)
+    end
+    return op
+end
+
+function symmetry_apply(hs::AbstractHilbertSpace, p::SemidirectProductOperation, op::PureOperator)
+    return symmetry_apply(hs, p.rest, symmetry_apply(hs, p.normal, op))
 end
 
 
