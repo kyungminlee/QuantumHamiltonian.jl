@@ -349,6 +349,112 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
                     @test isapprox(mat_out2, mat_in2 * Matrix(opr); atol=1E-6)
                 end
             end
+            @testset "mul! (five arguments)" begin
+                opr = represent(hsr_0, σ[2, :x] * σ[3, :x] + σ[1, :y] * σ[4, :y] + σ[1, :z])
+                mat = Matrix(opr)
+                α, β = 0.3 - 0.7im, -1.1 + 0.2im
+                vec_in = [cos(i) + sin(2i) * im for i in 1:dim]
+                mat_in = [cos(i * j) + sin(i + j) * im for i in 1:dim, j in 1:3]
+                row_in = [sin(i * j) + cos(i - j) * im for i in 1:3, j in 1:dim]
+                vec_y = [1.0 / i + i * im for i in 1:dim]
+                mat_y = [1.0 / (i + j) - j * im for i in 1:dim, j in 1:3]
+                row_y = [1.0 / (i + j) - i * im for i in 1:3, j in 1:dim]
+
+                for (a, b) in [(α, β), (α, 1), (1, β), (α, 0), (0, β), (1, 1), (true, false), (2, 3.0)]
+                    let y = copy(vec_y)
+                        @test mul!(y, opr, vec_in, a, b) === y
+                        @test isapprox(y, mat * vec_in * a + vec_y * b; atol=1E-10)
+                    end
+                    let y = copy(mat_y)
+                        @test mul!(y, opr, mat_in, a, b) === y
+                        @test isapprox(y, mat * mat_in * a + mat_y * b; atol=1E-10)
+                    end
+                    let y = copy(row_y)
+                        @test mul!(y, row_in, opr, a, b) === y
+                        @test isapprox(y, row_in * mat * a + row_y * b; atol=1E-10)
+                    end
+                end
+
+                # when β is zero, the initial content of the output is not read
+                let y = fill(NaN + NaN * im, dim)
+                    mul!(y, opr, vec_in, α, 0)
+                    @test isapprox(y, mat * vec_in * α; atol=1E-10)
+                    fill!(y, NaN)
+                    mul!(y, opr, vec_in, α, false)
+                    @test isapprox(y, mat * vec_in * α; atol=1E-10)
+                end
+                let y = fill(NaN + NaN * im, (dim, 3))
+                    mul!(y, opr, mat_in, α, 0.0)
+                    @test isapprox(y, mat * mat_in * α; atol=1E-10)
+                end
+                let y = fill(NaN + NaN * im, (3, dim))
+                    mul!(y, row_in, opr, α, 0.0)
+                    @test isapprox(y, row_in * mat * α; atol=1E-10)
+                end
+
+                @test_throws DimensionMismatch mul!(zeros(ComplexF64, dim + 1), opr, vec_in, α, β)
+                @test_throws DimensionMismatch mul!(zeros(ComplexF64, dim), opr, zeros(dim + 1), α, β)
+                @test_throws DimensionMismatch mul!(zeros(ComplexF64, (dim, 2)), opr, mat_in, α, β)
+                @test_throws DimensionMismatch mul!(zeros(ComplexF64, (dim + 1, 3)), opr, mat_in, α, β)
+                @test_throws DimensionMismatch mul!(zeros(ComplexF64, (2, dim)), row_in, opr, α, β)
+                @test_throws DimensionMismatch mul!(zeros(ComplexF64, (3, dim + 1)), row_in, opr, α, β)
+
+                # structured matrices of LinearAlgebra, and another operator representation
+                opr2 = represent(hsr_0, σ[1, :x] * σ[2, :x] + σ[3, :z] * σ[4, :z])
+                mat2 = Matrix(opr2)
+                sq_y = [1.0 / (i + j) - j * im for i in 1:dim, j in 1:dim]
+                dense = [cos(i * j) + sin(i + j) * im for i in 1:dim, j in 1:dim]
+                others = Any[
+                    (opr2, mat2),
+                    [(f(dense), Matrix(f(dense))) for f in (
+                        Diagonal, UpperTriangular, LowerTriangular,
+                        UnitUpperTriangular, UnitLowerTriangular, m -> Bidiagonal(m, :U),
+                        Tridiagonal, m -> SymTridiagonal(m + transpose(m)),
+                    )]...
+                ]
+                for (other, other_mat) in others
+                    let y = copy(sq_y)
+                        @test mul!(y, opr, other, α, β) === y
+                        @test isapprox(y, mat * other_mat * α + sq_y * β; atol=1E-10)
+                    end
+                    let y = copy(sq_y)
+                        @test mul!(y, other, opr, α, β) === y
+                        @test isapprox(y, other_mat * mat * α + sq_y * β; atol=1E-10)
+                    end
+                    let y = fill(NaN + NaN * im, (dim, dim))
+                        @test mul!(y, opr, other) === y
+                        @test isapprox(y, mat * other_mat; atol=1E-10)
+                    end
+                    let y = fill(NaN + NaN * im, (dim, dim))
+                        @test mul!(y, other, opr) === y
+                        @test isapprox(y, other_mat * mat; atol=1E-10)
+                    end
+                end
+                # row vector times operator representation
+                let y = vec_in' * opr
+                    @test isa(y, Adjoint)
+                    @test isapprox(y, vec_in' * mat; atol=1E-10)
+                    @test isapprox(y * vec_in, vec_in' * mat * vec_in; atol=1E-10)
+                end
+                let y = transpose(vec_in) * opr
+                    @test isa(y, Transpose)
+                    @test isapprox(y, transpose(vec_in) * mat; atol=1E-10)
+                end
+                @test_throws DimensionMismatch zeros(dim + 1)' * opr
+                @test_throws DimensionMismatch transpose(zeros(dim + 1)) * opr
+                let y = copy(sq_y)
+                    @test apply!(y, opr, opr2) === y
+                    @test isapprox(y, sq_y + mat * mat2; atol=1E-10)
+                end
+                let y = copy(sq_y)
+                    @test apply_serial!(y, opr, opr2) === y
+                    @test isapprox(y, sq_y + mat * mat2; atol=1E-10)
+                end
+                let y = copy(sq_y)
+                    @test apply_parallel!(y, opr, opr2) === y
+                    @test isapprox(y, sq_y + mat * mat2; atol=1E-10)
+                end
+            end
             # TODO(kyungminlee): Check for bounds error with range.
             
             @testset "error" begin
@@ -363,13 +469,9 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
                 for APP! in [apply!, apply_serial!, apply_parallel!]
                     out1[:] .= zero(ComplexF64)
                     e1, e2 = APP!(out1, opr, state)
-                    #@test isapprox(e1, 12im; atol=tol)
-                    #@test isapprox(e2, 24.0; atol=tol)
                     @test all(isapprox.(out1, 0; atol=tol))
                     
                     e1, e2 = APP!(out1, state, opr)
-                    #@test isapprox(e1, 12im; atol=tol)
-                    #@test isapprox(e2, 24.0; atol=tol)
                     @test all(isapprox.(out1, 0; atol=tol))
                 end
             end

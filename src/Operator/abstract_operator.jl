@@ -1,5 +1,5 @@
 export AbstractOperator
-export get_row_iterator, get_column_iterator, get_iterator
+export get_row_iterator, get_column_iterator
 export scalartype
 export bintype
 
@@ -33,6 +33,14 @@ Base.valtype(::Type{<:AbstractOperator{S}}) where S = S
 Base.valtype(::AbstractOperator{S}) where S = S
 
 
+"""
+    bintype(x)
+    bintype(::Type)
+
+Return the unsigned integer type used for the binary representation of basis states by `x`,
+which is an operator, a [`SparseState`](@ref), a Hilbert space representation,
+or an operator representation, or by its type.
+"""
 bintype(lhs::AbstractOperator{S}) where S = bintype(typeof(lhs))::DataType
 
 

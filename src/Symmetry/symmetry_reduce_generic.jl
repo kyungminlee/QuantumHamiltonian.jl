@@ -1,5 +1,4 @@
 export symmetry_reduce_serial, symmetry_reduce_parallel
-export make_symmetrizer
 
 using LatticeTools
 
@@ -72,6 +71,13 @@ The irrep component is converted to a list of symmetry operations and amplitudes
 amplitude is zero within `tol` are dropped, and the remaining operations and amplitudes are
 passed, in order, to `symmetry_reduce(hsr, symops, amplitudes, BT; tol=tol)`
 (respectively its serial and parallel versions).
+
+!!! warning
+    The returned representation does not keep the symmetry operations. An operator
+    represented in it with `represent(rhsr, op)` must be invariant under all of them
+    (see [`isinvariant`](@ref)); this precondition is not checked, and the result is
+    silently wrong when it does not hold. Use [`transition_matrix`](@ref) for an operator
+    that is not invariant.
 """
     for symred in [:symmetry_reduce, :symmetry_reduce_serial, :symmetry_reduce_parallel]
         @eval @doc $docstring function $symred end

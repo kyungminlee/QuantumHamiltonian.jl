@@ -42,4 +42,9 @@ using QuantumHamiltonian
         @test size(v, 1) == 3
         @test (QuantumHamiltonian.checkvalid(v); true)
     end
+    @testset "duplicates" begin
+        @test_throws ArgumentError SortedIndexedVector(["A", "A", "B"])
+        @test_throws ArgumentError SortedIndexedVector{String}(["A", "A", "B"])
+        @test_throws ArgumentError SortedIndexedVector(["B", "A"])
+    end
 end

@@ -1,5 +1,20 @@
 export ProductHilbertSpace
 
+"""
+    ProductHilbertSpace{QN, N, S} <: AbstractHilbertSpace{QN}
+    ProductHilbertSpace(subspaces...)
+    ProductHilbertSpace(subspaces::Tuple)
+
+Tensor product of `N` Hilbert spaces which share the quantum number type `QN`.
+The sites of the product are the sites of the subspaces in order,
+and the first subspace takes the lowest bits of the binary representation.
+The quantum number of a basis state is the sum of the quantum numbers of its factors.
+
+# Fields
+- `subspaces::S`: the factors
+- `numsites::NTuple{N, Int}`: number of sites of each factor
+- `bitwidths::NTuple{N, Int}`: number of bits of each factor
+"""
 struct ProductHilbertSpace{
     QN<:Tuple{Vararg{AbstractQuantumNumber}},
     N,
@@ -9,10 +24,12 @@ struct ProductHilbertSpace{
     numsites::NTuple{N, Int}
     bitwidths::NTuple{N, Int}
 
-    function ProductHilbertSpace(subspaces::S) where {QN, N, S<:Tuple{Vararg{AbstractHilbertSpace{QN}, N}}}
+    function ProductHilbertSpace(
+        subspaces::S
+    ) where {QN, S<:Tuple{AbstractHilbertSpace{QN}, Vararg{AbstractHilbertSpace{QN}}}}
         ns = numsites.(subspaces)
         bitwidths = bitwidth.(subspaces)
-        return new{QN, N, S}(subspaces, ns, bitwidths)
+        return new{QN, length(subspaces), S}(subspaces, ns, bitwidths)
     end
     function ProductHilbertSpace(subspaces::AbstractHilbertSpace...)
         return ProductHilbertSpace(subspaces)
@@ -46,14 +63,15 @@ end
 
 function bitwidth(hs::ProductHilbertSpace, isite::Integer)
     isite > 0 || throw(BoundsError(hs, isite))
+    jsite = isite
     for (isub, sub) in enumerate(hs.subspaces)
-        if isite <= hs.numsites[isub]
-            return bitwidth(sub, isite)
+        if jsite <= hs.numsites[isub]
+            return bitwidth(sub, jsite)
         else
-            isite -= hs.numsites[isub]
+            jsite -= hs.numsites[isub]
         end
     end
-    return 0
+    throw(BoundsError(hs, isite))
 end
 
 function bitoffset(hs::ProductHilbertSpace, isite::Integer)

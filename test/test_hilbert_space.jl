@@ -10,6 +10,8 @@ using StaticArrays
         @test s.name == "MyState"
         @test qntype(s) === Tuple{}
         @test qntype(typeof(s)) === Tuple{}
+        @test_throws MethodError qntype(1)
+        @test_throws MethodError qntype(Int)
     end
     
     let
@@ -144,7 +146,6 @@ end
         @test qntype(typeof(hs)) === QN
         @test basespace(hs) === hs
                 
-        # @test hs.bitoffsets[end] == 2 + 2 + 1 + 2
         @test bitwidth(hs) == 2 + 2 + 1 + 2
         @test bitwidth(hs, 1) == 2
         @test bitwidth(hs, 2) == 2

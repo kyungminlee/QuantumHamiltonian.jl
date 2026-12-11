@@ -93,6 +93,11 @@ using StaticArrays
         ψ2 = SparseState{Float64, UInt}(Dict(UInt(0b0000010) => 6.0, UInt(0b0010001) => 7.0 ))
         @test dot(ψ1, ψ2) == (4.0 - 5.0im) * 7.0
         @test dot(ψ2, ψ1) == 7.0 * (4.0 + 5.0im)
+        # no basis state in common
+        ψ3 = SparseState{Float64, UInt}(Dict(UInt(0b0000100) => 1.0))
+        @test dot(ψ1, ψ3) === zero(ComplexF64)
+        @test dot(ψ3, ψ2) === 0.0
+        @test dot(SparseState{Float64, UInt}(), ψ2) === 0.0
     end
     
     @testset "choptol!" begin

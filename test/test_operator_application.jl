@@ -17,7 +17,6 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
         psi = SparseState{Float64, UInt}(UInt(0b0011) => 2.0, UInt(0b0101) => 10.0)
         
         @testset "apply" begin
-            #psi = SparseState{Float64, UInt}(UInt(0b0011) => 2.0, UInt(0b0101) => 10.0)
             
             @test apply(psi, NullOperator()) == SparseState{Float64, UInt}()
             
@@ -61,7 +60,6 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
             end
             
             let
-                #psi = SparseState{Float64, UInt}(UInt(0b0011) => 2.0, UInt(0b0101) => 10.0)
                 psi2 = SparseState{Float64, UInt}(UInt(0b0010) => 0.25)
                 apply!(psi2, psi, σ(1, :+))
                 @test psi2 == SparseState{Float64, UInt}(UInt(0b0010) => 0.25)
@@ -72,7 +70,6 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
             end
             
             let
-                #psi = SparseState{Float64, UInt}(UInt(0b0011) => 2.0, UInt(0b0101) => 10.0)
                 psi2 = SparseState{Float64, UInt}(UInt(0b0010) => 0.25)
                 apply!(psi2, psi, σ(1, :-))
                 @test psi2 == SparseState{Float64, UInt}(UInt(0b0010) => 2.25, UInt(0b0100) => 10.0)
@@ -83,7 +80,6 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
             end
             
             let
-                #psi = SparseState{Float64, UInt}(UInt(0b0011) => 2.0, UInt(0b0101) => 10.0)
                 psi2 = SparseState{Float64, UInt}(UInt(0b0010) => 0.25)
                 apply!(psi2, psi, σ(2, :+))
                 @test psi2 == SparseState{Float64, UInt}(UInt(0b0010) => 0.25, UInt(0b0111) => 10.0)
@@ -128,88 +124,6 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
         end # testset apply!
         
         
-        # @testset "materialize" begin
-            #   n = 4
-            #   heisenberg = sum(2 * σ(i, :+) * σ( mod(i, n) + 1, :-) for i in 1:n)
-            #   heisenberg += sum(2 * σ(i, :-) * σ( mod(i, n) + 1, :+) for i in 1:n)
-            #   heisenberg += sum(σ(i, :z) * σ( mod(i, n) + 1, :z) for i in 1:n)
-            #   field_x = sum(σ(i, :x) for i in 1:n)
-            #   field_y = sum(σ(i, :y) for i in 1:n)
-            #   field_z = sum(σ(i, :z) for i in 1:n)
-            #   @testset "zerosector" begin
-                #     hsr = represent(hs, [0])
-                #     H, ϵ = materialize(hsr, heisenberg)
-                #     @test H ≈ [ 0  2  0  0  2  0;
-                #                 2 -4  2  2  0  2;
-                #                 0  2  0  0  2  0;
-                #                 0  2  0  0  2  0;
-                #                 2  0  2  2 -4  2;
-                #                 0  2  0  0  2  0]
-                #     Hp, ϵp = materialize_parallel(hsr, heisenberg)
-                #     @test Hp ≈ H
-                #
-                #     heisenberg2 = sum(σ(i, j) * σ(mod(i,n)+1, j) for i in 1:n, j in [:x, :y, :z])
-                #     H2, ϵ2 = materialize(hsr, heisenberg2)
-                #     @test H2 ≈ H
-                #     H3, ϵ3 = materialize_parallel(hsr, heisenberg2)
-                #     @test H3 ≈ H
-                #
-                #     let
-                #       A, ϵ = materialize(hsr, NullOperator())
-                #       Ap, ϵp = materialize_parallel(hsr, NullOperator())
-                #       n = dimension(hsr)
-                #       @test isempty(A.nzval)
-                #       @test size(A) == (n, n)
-                #       @test isempty(Ap.nzval)
-                #       @test size(Ap) == (n, n)
-                #     end
-                #
-                #     let
-                #       Bx, ϵx = materialize(hsr, field_x)
-                #       By, ϵy = materialize(hsr, field_y)
-                #       Bz, ϵz = materialize(hsr, field_z)
-                #       Bxp, ϵxp = materialize_parallel(hsr, field_x)
-                #       Byp, ϵyp = materialize_parallel(hsr, field_y)
-                #       Bzp, ϵzp = materialize_parallel(hsr, field_z)
-                #       @test ϵx > 0
-                #       @test ϵy > 0
-                #       @test ϵz ≈ 0
-                #       @test ϵx ≈ ϵxp
-                #       @test ϵy ≈ ϵyp
-                #       @test ϵz ≈ ϵzp
-                #     end
-                #   end
-                #
-                #   @testset "allsector" begin
-                    #     PAULI_MATRIX = [
-                    #       [0.0 1.0; 1.0 0.0], [0.0 -1.0im; 1.0im 0.0], [1.0 0.0; 0.0 -1.0], [1.0 0.0; 0.0 1.0]
-                    #     ]
-                    #     hsr = represent(hs)
-                    #     H, ϵ = materialize(hsr, heisenberg)
-                    #     H2  = sum( kron(PAULI_MATRIX[i], PAULI_MATRIX[i], PAULI_MATRIX[4], PAULI_MATRIX[4]) for i in 1:3)
-                    #     H2 += sum( kron(PAULI_MATRIX[4], PAULI_MATRIX[i], PAULI_MATRIX[i], PAULI_MATRIX[4]) for i in 1:3)
-                    #     H2 += sum( kron(PAULI_MATRIX[4], PAULI_MATRIX[4], PAULI_MATRIX[i], PAULI_MATRIX[i]) for i in 1:3)
-                    #     H2 += sum( kron(PAULI_MATRIX[i], PAULI_MATRIX[4], PAULI_MATRIX[4], PAULI_MATRIX[i]) for i in 1:3)
-                    #     @test H ≈ H2
-                    #
-                    #     let
-                    #       Bx, _ = materialize(hsr, field_x)
-                    #       By, _ = materialize(hsr, field_y)
-                    #       Bz, _ = materialize(hsr, field_z)
-                    #       @test isa(Bx.nzval, Array{Float64, 1})
-                    #       @test isa(By.nzval, Array{ComplexF64, 1})
-                    #       @test isa(Bz.nzval, Array{Float64, 1})
-                    #     end
-                    #     let
-                    #       Bx, _ = materialize_parallel(hsr, field_x)
-                    #       By, _ = materialize_parallel(hsr, field_y)
-                    #       Bz, _ = materialize_parallel(hsr, field_z)
-                    #       @test isa(Bx.nzval, Array{Float64, 1})
-                    #       @test isa(By.nzval, Array{ComplexF64, 1})
-                    #       @test isa(Bz.nzval, Array{Float64, 1})
-                    #     end
-                    #   end
-                    # end
                 end
             end
             

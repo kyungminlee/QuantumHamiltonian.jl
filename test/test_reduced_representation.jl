@@ -32,11 +32,8 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
     tsymbed = embed(lattice, tsym)
     psym = project(PointSymmetryDatabase.get3d(2), [1 0 0;])
     psymbed = embed(lattice, psym)
-    # translation_group = TranslationGroup([Permutation([2,3,4,1])])
-    # @test isinvariant(hs, translation_group, j1)
     
     @testset "RHSR-old implementation" begin
-        #rhsr = symmetry_reduce(hsr, translation_group, [0//1])
         for symred in [symmetry_reduce, symmetry_reduce_serial, symmetry_reduce_parallel]
             rhsr = symred(hsr, IrrepComponent(tsymbed, 2, 1))
             @test scalartype(rhsr) === ComplexF64
@@ -63,7 +60,6 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
     end
     
     @testset "RHSR" begin
-        # symops_and_amplitudes = collect(get_irrep_iterator(IrrepComponent(tsymbed, 2, 1)))
         symops = elements(tsymbed)
         amplitudes = [m[1,1] for m in irrep(tsymbed, 2)]
         let rhsr = symmetry_reduce(hsr, symops, amplitudes)
@@ -98,7 +94,6 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
             @test bitwidth(rhsr) == n
             show(devnull, MIME("text/plain"), rhsr)  # make sure it doesn't crash  
         end
-        # symops_and_amplitudes = collect(get_irrep_iterator(IrrepComponent(psymbed, 2, 1)))
         symops = elements(psymbed)
         amplitudes = [m[1,1] for m in irrep(psymbed, 2)]
         for symred in [symmetry_reduce, symmetry_reduce_serial, symmetry_reduce_parallel]
@@ -126,7 +121,6 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
     @test hsr.basis == [0b0011, 0b0101, 0b0110, 0b1001, 0b1010, 0b1100]
     
     @testset "ROR" begin
-        #rhsr = symmetry_reduce(hsr, translation_group, [0//1])
         rhsr = symmetry_reduce(hsr, IrrepComponent(tsymbed, 1, 1))
         @test dimension(rhsr) == 2
         @test collect(rhsr.basis) == UInt[0b0011, 0b0101]
@@ -297,8 +291,6 @@ end # testset RedOp4
     j1 = sum(σ[i, j] * σ[mod(i, n) + 1 , j] for i in 1:n, j in [:x, :y, :z])
     
     hsr = represent(hs, [0])
-    # translation_group = TranslationGroup([Permutation([2,3,4,5,6,7,1])])
-    # @test isinvariant(hs, translation_group, j1)
     
     j1_rep = represent(hsr, j1)
     mat_size = size(j1_rep)
@@ -343,20 +335,14 @@ end
     
     hs = HilbertSpace(repeat([spin_site], n))
     σ = Dict( (isite, j) => pauli_matrix(hs, isite, j) for isite in 1:n, j in [:x, :y, :z, :+, :-])
-    # j1 = sum(σ[i, j] * σ[mod(i, n) + 1 , j] for i in 1:n, j in [:x, :y, :z])
-    # j2 = sum(σ[i, j] * σ[mod(i+1, n) + 1 , j] for i in 1:n, j in [:x, :y, :z])
     
-    # hsr = represent(hs, [0])
     hsr = represent(hs)
     tsym = FiniteTranslationSymmetry(lattice)
     tsymbed = embed(lattice, tsym)
     psym = PointSymmetryDatabase.get2d(6)
     psymbed = embed(lattice, psym)
-    # translation_group = TranslationGroup([Permutation([2,3,4,1])])
-    # @test isinvariant(hs, translation_group, j1)
     
     @testset "RHSR" begin
-        #rhsr = symmetry_reduce(hsr, translation_group, [0//1])
         for symred in [symmetry_reduce, symmetry_reduce_serial, symmetry_reduce_parallel]
             rhsr = symred(hsr, IrrepComponent(tsymbed, 2, 1))
             @test scalartype(rhsr) === ComplexF64
@@ -385,7 +371,7 @@ end
     @testset "RHSR-new implementation" begin #TODO: rename
         symops_and_amplitudes = collect(get_irrep_iterator(IrrepComponent(tsymbed, 2, 1)))
         for symred in [symmetry_reduce, symmetry_reduce_serial, symmetry_reduce_parallel]
-            rhsr = symred(hsr, symops_and_amplitudes)
+            rhsr = @test_logs (:warn, r"deprecated") symred(hsr, symops_and_amplitudes)
             @test scalartype(rhsr) === ComplexF64
             @test scalartype(typeof(rhsr)) === ComplexF64
             @test valtype(rhsr) === ComplexF64
@@ -398,7 +384,7 @@ end
         end
         symops_and_amplitudes = collect(get_irrep_iterator(IrrepComponent(psymbed, 2, 1)))
         for symred in [symmetry_reduce, symmetry_reduce_serial, symmetry_reduce_parallel]
-            rhsr = symred(hsr, symops_and_amplitudes)
+            rhsr = @test_logs (:warn, r"deprecated") symred(hsr, symops_and_amplitudes)
             @test scalartype(rhsr) === ComplexF64
             @test scalartype(typeof(rhsr)) === ComplexF64
             @test valtype(rhsr) === ComplexF64
@@ -417,7 +403,6 @@ end
     @test hsr.basis == [0b0011, 0b0101, 0b0110, 0b1001, 0b1010, 0b1100]
     
     @testset "ROR" begin
-        #rhsr = symmetry_reduce(hsr, translation_group, [0//1])
         rhsr = symmetry_reduce(hsr, IrrepComponent(tsymbed, 1, 1))
         @test dimension(rhsr) == 2
         @test rhsr.basis == UInt[0b0011, 0b0101]
@@ -555,6 +540,77 @@ end
 end
 
 
-@testset "RedOp-nontriv" begin
-    # TODO: at an angle
+@testset "RedOp-projection" begin
+    n = 6
+    unitcell = makeunitcell(1.0; SiteType=String)
+    addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
+    lattice = make_lattice(unitcell, n)
+    tsymbed = embed(lattice, FiniteTranslationSymmetry(lattice))
+
+    spin_site = Site([State("Up", 1), State("Dn", -1)])
+    hs = HilbertSpace(repeat([spin_site], n))
+    σ = Dict((isite, j) => pauli_matrix(hs, isite, j) for isite in 1:n, j in [:x, :y, :z, :+, :-])
+    # invariant under translation, complex matrix elements
+    hamiltonian = sum(σ[i, j] * σ[mod(i, n) + 1, j] for i in 1:n, j in [:x, :y, :z])
+    hamiltonian += sum(
+        0.3im * (σ[i, :+] * σ[mod(i, n) + 1, :-] - σ[i, :-] * σ[mod(i, n) + 1, :+])
+        for i in 1:n
+    )
+    hamiltonian += 0.7 * sum(σ[i, :x] for i in 1:n)
+
+    hsr = represent(hs)
+    hamiltonian_dense = Matrix(represent(hsr, hamiltonian))
+
+    for irrep_index in 1:num_irreps(tsymbed)
+        rhsr = symmetry_reduce(hsr, IrrepComponent(tsymbed, irrep_index, 1))
+        dim = dimension(rhsr)
+        dim > 0 || continue
+
+        # columns of the isometry are the basis vectors of the reduced representation
+        isometry = zeros(ComplexF64, (dimension(hsr), dim))
+        for i in 1:dim
+            unit_vector = zeros(ComplexF64, dim)
+            unit_vector[i] = 1
+            isometry[:, i] = symmetry_unreduce(rhsr, unit_vector)
+        end
+        @test isapprox(isometry' * isometry, Matrix(I, (dim, dim)); atol=1E-10)
+
+        @testset "invariant operator" begin
+            ropr = represent(rhsr, hamiltonian)
+            projected = isometry' * hamiltonian_dense * isometry
+            @test isapprox(Matrix(ropr), projected; atol=1E-10)
+            @test isapprox(Matrix(transition_matrix(rhsr, rhsr, hamiltonian)), projected; atol=1E-10)
+        end
+
+        @testset "mul! (five arguments)" begin
+            ropr = represent(rhsr, hamiltonian)
+            mat = Matrix(ropr)
+            α, β = 0.3 - 0.7im, -1.1 + 0.2im
+            vec_in = [cos(i) + sin(2i) * im for i in 1:dim]
+            mat_in = [cos(i * j) + sin(i + j) * im for i in 1:dim, j in 1:3]
+            row_in = [sin(i * j) + cos(i - j) * im for i in 1:3, j in 1:dim]
+            vec_y = [1.0 / i + i * im for i in 1:dim]
+            mat_y = [1.0 / (i + j) - j * im for i in 1:dim, j in 1:3]
+            row_y = [1.0 / (i + j) - i * im for i in 1:3, j in 1:dim]
+            for (a, b) in [(α, β), (α, 1), (1, β), (α, 0), (0, β), (1, 1)]
+                let y = copy(vec_y)
+                    @test mul!(y, ropr, vec_in, a, b) === y
+                    @test isapprox(y, mat * vec_in * a + vec_y * b; atol=1E-10)
+                end
+                let y = copy(mat_y)
+                    @test mul!(y, ropr, mat_in, a, b) === y
+                    @test isapprox(y, mat * mat_in * a + mat_y * b; atol=1E-10)
+                end
+                let y = copy(row_y)
+                    @test mul!(y, row_in, ropr, a, b) === y
+                    @test isapprox(y, row_in * mat * a + row_y * b; atol=1E-10)
+                end
+            end
+            let y = fill(NaN + NaN * im, dim)
+                mul!(y, ropr, vec_in, α, 0)
+                @test isapprox(y, mat * vec_in * α; atol=1E-10)
+            end
+            @test_throws DimensionMismatch mul!(zeros(ComplexF64, dim + 1), ropr, vec_in, α, β)
+        end
+    end
 end

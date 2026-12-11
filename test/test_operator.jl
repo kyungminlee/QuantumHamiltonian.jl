@@ -318,7 +318,6 @@ end # testset NullOperator
         @test collect(getiterator(pop, 0b0010, :)) == [0b0000 => 2.0]
         @test collect(getiterator(pop, :, 0b0000)) == [0b0010 => 2.0]
         @test collect(getiterator(pop, :, 0b1111)) == []
-        # @test get_element(pop, 0b0010, 0b0000) == 2.0
     end
 end
 

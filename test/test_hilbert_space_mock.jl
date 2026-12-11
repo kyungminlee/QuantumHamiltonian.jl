@@ -48,10 +48,6 @@ N_SITES spin-half sites. The binary representations have opposite order to the s
         return i == 1 ? one(BR) : zero(BR)  # opposite order
     end
 
-    # function QuantumHamiltonian.represent(s::MockSite, i::Integer, ::Type{BR}=UInt) where {BR<:Unsigned}
-    #     (1 <= i <= 2) || error("i out of bounds")
-    #     return i == 1 ? one(BR) : zero(BR)  # opposite order
-    # end
 
     QuantumHamiltonian.quantum_number_sectors(s::MockSite) = [(-1,), (1,)]
 

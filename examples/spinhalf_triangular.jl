@@ -69,14 +69,14 @@ end
 # shape = [  1  1; -1  2]  # 3
 # shape = [  2  0;  0  2]  # 4
 # shape = [  3  0;  0  3]  # 9
-# shape = [  2  2; -2  4]  # 12
+shape = [  2  2; -2  4]  # 12
 # shape = [  4  0;  0  4]  # 16
-shape = [  3  3; -3  6]  # 27
+# shape = [  3  3; -3  6]  # 27 (needs a lot of memory and time)
 
 
 trilat = make_triangular_lattice(shape)
 
-n_sites = numsite(trilat.lattice.supercell)
+n_sites = numsites(trilat.lattice.supercell)
 @show n_sites
 
 (hs, σ) = QuantumHamiltonian.Toolkit.spin_half_system(n_sites)

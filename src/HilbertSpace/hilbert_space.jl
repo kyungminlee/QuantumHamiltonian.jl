@@ -37,19 +37,6 @@ struct HilbertSpace{QN<:Tuple{Vararg{AbstractQuantumNumber}}}<:AbstractHilbertSp
 end
 
 
-# """
-#     qntype(::Type{HilbertSpace{QN}})
-
-# Returns the quantum number type of the given hilbert space type.
-# """
-# qntype(::Type{HilbertSpace{QN}}) where {QN, TS} = QN
-
-
-# """
-#     tagtype(::Type{HilbertSpace{QN}})
-
-# Returns the tag type of the given Hilbert space type, which is its qntype.
-# """
 tagtype(::Type{<:HilbertSpace{QN}}, ::Val{:QuantumNumberAsTag}) where {QN} = QN
 
 
@@ -135,6 +122,14 @@ end
 
 
 get_tag(hs::HilbertSpace{QN}, binrep::Unsigned, ::Val{:QuantumNumberAsTag}) where {QN} = get_quantum_number(hs, binrep)
+"""
+    get_tags(hs, tagstrategy)
+
+Return the sorted list of all the tags that the basis states of the Hilbert space `hs` can have.
+The only supported `tagstrategy` is `Val(:QuantumNumberAsTag)`, with which the tags of a
+[`HilbertSpace`](@ref) are its quantum number sectors, and the tags of a
+[`ProductHilbertSpace`](@ref) are the tuples of the tags of its factors.
+"""
 get_tags(hs::HilbertSpace{QN}, ::Val{:QuantumNumberAsTag}) where {QN} = quantum_number_sectors(hs)
 
 
@@ -183,7 +178,7 @@ julia> spin_site = Site([State("Up", +1), State("Dn", -1)]);
 
 julia> hs = HilbertSpace([spin_site, spin_site]);
 
-julia> extract(hs, 0x03)
+julia> uncompress(hs, 0x03)
 CartesianIndex(2, 2)
 ```
 """

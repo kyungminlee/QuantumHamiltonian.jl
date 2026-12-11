@@ -19,15 +19,15 @@ hs_rep = represent(hs);     # Use FrozenSortedArrayIndex{UInt} for basis lookup
 println("## All sectors at once")
 plt = plot(size=(400, 400))
 begin
-  j1_rep = represent(hs_rep, j1)
-  eigenvalues, eigenvectors = eigs(j1_rep; nev=32, which=:SR, )
-  eigenvalues = real.(eigenvalues)
-  println("E : ", eigenvalues[1:5])
-  scatter!(plt,
-           zeros(size(eigenvalues)), eigenvalues,
-           markershape=:hline,
-           markersize=10,
-           markerstrokecolor=:red,
+    j1_rep = represent(hs_rep, j1)
+    eigenvalues, eigenvectors = eigs(j1_rep; nev=32, which=:SR, )
+    eigenvalues = real.(eigenvalues)
+    println("E : ", eigenvalues[1:5])
+    scatter!(plt,
+             zeros(size(eigenvalues)), eigenvalues,
+             markershape=:hline,
+             markersize=10,
+             markerstrokecolor=:red,
            legend=:none)
 end
 
@@ -39,22 +39,21 @@ addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
 lattice = make_lattice(unitcell, 8)
 tsymbed = translation_symmetry_embedding(lattice)
 
-#translation_group = TranslationGroup([Permutation([ mod(i, n_sites)+1 for i in 1:n_sites])])
 ks = symmetry(tsymbed).fractional_momenta
 
 for tsic in get_irrep_components(tsymbed)
-  k = ks[tsic.irrep_index]
-  hs_redrep = symmetry_reduce(hs_rep, tsic)
-  j1_redrep = represent(hs_redrep, j1)
-  j1_redrep_dense = Matrix(j1_redrep)   # Make a dense matrix
-  eigenvalues = eigvals(Hermitian(j1_redrep_dense))
-  println("E(k=", join(string.(k), ","), ") : ", eigenvalues[1:5])
-  scatter!(plt,
-           ones(size(eigenvalues)).*tsic.irrep_index, eigenvalues,
-           markershape=:hline,
-           markersize=10,
-           markerstrokecolor=:blue,
-           legend=:none)
+    k = ks[tsic.irrep_index]
+    hs_redrep = symmetry_reduce(hs_rep, tsic)
+    j1_redrep = represent(hs_redrep, j1)
+    j1_redrep_dense = Matrix(j1_redrep)   # Make a dense matrix
+    local eigenvalues = eigvals(Hermitian(j1_redrep_dense))
+    println("E(k=", join(string.(k), ","), ") : ", eigenvalues[1:5])
+    scatter!(plt,
+             ones(size(eigenvalues)).*tsic.irrep_index, eigenvalues,
+             markershape=:hline,
+             markersize=10,
+             markerstrokecolor=:blue,
+             legend=:none)
 end
 xticks!(plt, collect(0:n_sites), ["All", string.(1:n_sites)...])
 xlims!(plt, -1, n_sites+1)

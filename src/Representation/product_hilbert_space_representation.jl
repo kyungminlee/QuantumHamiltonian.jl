@@ -1,6 +1,24 @@
 export ProductHilbertSpaceRepresentation
 export get_basis, get_basis_list, get_basis_iterator, get_basis_state, get_basis_index_amplitude
 
+"""
+    ProductHilbertSpaceRepresentation{BR, S, N, HS, HSR} <: AbstractHilbertSpaceRepresentation{BR, S}
+    ProductHilbertSpaceRepresentation(hilbertspace::ProductHilbertSpace, subrepresentations::Tuple, [BR=UInt])
+    ProductHilbertSpaceRepresentation(subrepresentations...)
+
+Representation of a [`ProductHilbertSpace`](@ref) whose basis is the product of the bases of
+`N` representations, one for each factor.
+The basis is not stored: the basis state of index `i` is put together from the basis states
+of the factors, the index of the first factor running fastest.
+The second form builds the product Hilbert space from the base spaces of the arguments.
+
+# Fields
+- `hilbertspace::HS`: the product Hilbert space
+- `subrepresentations::HSR`: representations of the factors
+- `dimensions::NTuple{N, Int}`: dimensions of the factors
+- `bitwidths::NTuple{N, Int}`: number of bits of each factor
+- `indices`: `CartesianIndices` over `dimensions`
+"""
 struct ProductHilbertSpaceRepresentation{
     BR<:Unsigned,
     S<:Number,
@@ -68,7 +86,6 @@ end
 function get_basis_iterator(hsr::ProductHilbertSpaceRepresentation{BR, S, N, HS, HSR}) where {BR, S, N, HS, HSR}
     return Iterators.flatten(
         bitjoin(hsr.bitwidths, x)
-            # for x in Iterators.product(get_basis_list.(hsr.subrepresentations)...)
             for x in Iterators.product( (get_basis_list(z) for z in hsr.subrepresentations)...)
     )
 end

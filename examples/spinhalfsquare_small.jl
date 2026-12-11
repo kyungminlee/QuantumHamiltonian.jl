@@ -65,20 +65,11 @@ if true
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
         hssr = represent(hs, [qn], UInt, DictIndexedVector)
-        # println("  quantum number: $qn")
-        # println("  number of irreps: $(num_irreps(tsym))")
         for tsic in get_irrep_components(tsymbed)
-        #for tsym_irrep_index in 1:num_irreps(tsym)
-            #tsic = TranslationSymmetryIrrepComponent(tsym, tsym_irrep_index, 1)
             rhssr = symmetry_reduce_serial(hssr, tsic)
             rhssr2 = symmetry_reduce_parallel(hssr, tsic)
-            #j1_redrep = represent(rhssr, j1)
-            #m =  Matrix(j1_redrep)
             dimension(rhssr) == 0 && continue
-            # println("- QN: $qn\ttsym: $tsym_irrep_index/$(num_irreps(tsym))\tdimension: $(dimension(rhssr))")
-            # println("    momentum: $(tsym.hypercube.coordinates[tsym_irrep_index])")
-            # println("    hilbert dimension: $(dimension(rhssr))")
-            m = Matrix(represent(rhssr, j1))
+            local m = Matrix(represent(rhssr, j1))
             m2 = Matrix(represent(rhssr2, j1))
             append!(alleigenvalues2, eigvals(Hermitian(m)))
             append!(alleigenvalues3, eigvals(Hermitian(m2)))
@@ -94,37 +85,20 @@ if true
 end
 
 
-
 if true
     println("## Point Symmetry Only")
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
         hssr = represent(hs, [qn], UInt, DictIndexedVector);
-        # println("  quantum number: $qn")
-        # println("  number of irreps: $(num_irreps(psym))")
-        # for psym_irrep_index in 1:num_irreps(psymbed)
         for psic in get_irrep_components(psymbed)
-            # println("    psym irrep: $(psym.irreps[psym_irrep_index].name)")
-            # println("    psym irrep dimension: $(irrep_dimension(psym, psym_irrep_index))")
-            # for psym_irrep_compo in 1:irrep_dimension(psymbed, psym_irrep_index)
-                # psic = IrrepComponent(psymbed, psym_irrep_index, psym_irrep_compo)
-                rhssr = symmetry_reduce_serial(hssr, psic)
-                rhssr2 = symmetry_reduce_parallel(hssr, psic)
-                dimension(rhssr) == 0 && continue
-                # println("- QN: $qn\tpsym: $psym_irrep_index/$(num_irreps(psym))\t$psym_irrep_compo/$(irrep_dimension(psym, psym_irrep_index))\tdimension:$(dimension(rhssr))")
-                # println("      psym irrep component: $(psym_irrep_compo)")
-                # println("      hilbert dimension: $(dimension(rhssr))")
-                #
-                # for bvec in rhssr.basis
-                #     println(string(bvec, base=2, pad=9))
-                # end
-                # println()
-                m = Matrix(represent(rhssr, j1))
-                m2 = Matrix(represent(rhssr2, j1))
-                append!(alleigenvalues2, eigvals(Hermitian(m)))
-                append!(alleigenvalues3, eigvals(Hermitian(m2)))
-            # end
+            rhssr = symmetry_reduce_serial(hssr, psic)
+            rhssr2 = symmetry_reduce_parallel(hssr, psic)
+            dimension(rhssr) == 0 && continue
+            local m = Matrix(represent(rhssr, j1))
+            m2 = Matrix(represent(rhssr2, j1))
+            append!(alleigenvalues2, eigvals(Hermitian(m)))
+            append!(alleigenvalues3, eigvals(Hermitian(m2)))
         end
     end
     sort!(alleigenvalues2)
@@ -145,33 +119,17 @@ let
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
         hssr = represent(hs, [qn], UInt, DictIndexedVector);
-        # println("  quantum number: $qn")
-        # println("  number of tsym_irreps: $(num_irreps(tsym))")
-            # # println("    momentum: $(tsym.hypercube.coordinates[tsym_irrep_index])")
-            # # println("    little_group: $(psym_little.hermann_mauguin)")
-            # # println("    number of irreps: $(num_irreps(psym_little))")
-            #     # println("      psym_irrep_index: $psym_irrep_index")
-            #     # println("      irrep dimension: $(irrep_dimension(psym_little, psym_irrep_index))")
-            for tsic in get_irrep_components(tsymbed)
-                psymbed_little = little_symmetry(tsic, psymbed)
-                for psic in get_irrep_components(psymbed_little)
-                    ssic = SymmorphicIrrepComponent(tsic, psic)
-                    rhssr = symmetry_reduce_serial(hssr, ssic)
-                    rhssr2 = symmetry_reduce_parallel(hssr, ssic)
-                    dimension(rhssr) == 0 && continue
-                    # print("- QN: $qn")
-                    # print("\ttsym: $tsym_irrep_index/$(num_irreps(tsym))")
-                    # print("\tpsym: $(psymbed_little.symmetry.hermann_mauguin)")
-                    # print("\t$psym_irrep_index/$(num_irreps(psymbed_little))")
-                    # print("\tdimension:$(dimension(rhssr))")
-                    # println()
-                    # println("        psym_irrepo_compo: $(psym_irrep_compo)")
-                    # println("        hilbert dimension: $(dimension(rhssr))")
-                    m = Matrix(represent(rhssr, j1))
-                    m2 = Matrix(represent(rhssr2, j1))
-                    append!(alleigenvalues2, eigvals(Hermitian(m)))
-                    append!(alleigenvalues3, eigvals(Hermitian(m2)))
-                # end
+        for tsic in get_irrep_components(tsymbed)
+            psymbed_little = little_symmetry(tsic, psymbed)
+            for psic in get_irrep_components(psymbed_little)
+                ssic = SymmorphicIrrepComponent(tsic, psic)
+                rhssr = symmetry_reduce_serial(hssr, ssic)
+                rhssr2 = symmetry_reduce_parallel(hssr, ssic)
+                dimension(rhssr) == 0 && continue
+                local m = Matrix(represent(rhssr, j1))
+                m2 = Matrix(represent(rhssr2, j1))
+                append!(alleigenvalues2, eigvals(Hermitian(m)))
+                append!(alleigenvalues3, eigvals(Hermitian(m2)))
             end
         end
     end
@@ -192,19 +150,11 @@ let
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
         hssr = represent(hs, [qn], UInt, DictIndexedVector);
-        # println("  quantum number: $qn")
-        # println("  number of tsym_irreps: $(num_irreps(tsym))")
         for ssic in get_irrep_components(ssymbed)
             rhssr = symmetry_reduce_serial(hssr, ssic)
             rhssr2 = symmetry_reduce_parallel(hssr, ssic)
             dimension(rhssr) == 0 && continue
-            # print("- QN: $qn")
-            # print("\ttsym: $(ssic.normal.irrep_index)/$(num_irreps(tsym))")
-            # print("\tpsym: $(symmetry_name(ssic.rest.symmetry))")
-            # print("\t$(ssic.rest.irrep_index)/$(num_irreps(ssic.rest.symmetry))")
-            # print("\tdimension:$(dimension(rhssr))")
-            # println()
-            m = Matrix(represent(rhssr, j1))
+            local m = Matrix(represent(rhssr, j1))
             m2 = Matrix(represent(rhssr2, j1))
             append!(alleigenvalues2, eigvals(Hermitian(m)))
             append!(alleigenvalues3, eigvals(Hermitian(m2)))
@@ -218,7 +168,6 @@ let
     @show norm(alleigenvalues1 - alleigenvalues2)
     @show norm(alleigenvalues1 - alleigenvalues3)
 end
-
 
 
 ## Use all three
@@ -241,7 +190,7 @@ let
                         rhssr = symmetry_reduce_serial(hssr, symops, amplitudes)
                         rhssr2 = symmetry_reduce_parallel(hssr, symops, amplitudes)
                         dimension(rhssr) == 0 && continue
-                        m = Matrix(represent(rhssr, j1))
+                        local m = Matrix(represent(rhssr, j1))
                         m2 = Matrix(represent(rhssr2, j1))
                         append!(alleigenvalues2, eigvals(Hermitian(m)))
                         append!(alleigenvalues3, eigvals(Hermitian(m2)))
@@ -251,7 +200,7 @@ let
                     rhssr = symmetry_reduce_serial(hssr, symops, amplitudes)
                     rhssr2 = symmetry_reduce_parallel(hssr, symops, amplitudes)
                     dimension(rhssr) == 0 && continue
-                    m = Matrix(represent(rhssr, j1))
+                    local m = Matrix(represent(rhssr, j1))
                     m2 = Matrix(represent(rhssr2, j1))
                     append!(alleigenvalues2, eigvals(Hermitian(m)))
                     append!(alleigenvalues3, eigvals(Hermitian(m2)))                        

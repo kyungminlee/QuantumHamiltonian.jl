@@ -46,78 +46,6 @@ j1 = simplify(j1)
 
 @show isinvariant(hs, ssymbed, j1)
 
-# println("## Symmetry analysis")
-# println("number of tsym irreps: $(num_irreps(tsym))")
-# for tsic in get_irrep_components(tsymbed)
-#     psymbed_little = little_symmetry(tsic, psymbed)
-# println("- momentum: $(tsym.fractional_momenta[tsic.irrep_index])")
-# println("  little_group: $(symmetry(psymbed_little).hermann_mauguin)")
-# println("  number of psym irreps: $(num_irreps(psymbed_little))")
-# println("  psym_irrep_components: ",
-#               join(["[$(psic.irrep_index), $(psic.irrep_component)]"
-#                     for psic in get_irrep_components(psymbed_little)], ", "))
-# end
-
-
-# function foo(ssymbed)
-#     parent = Dict()
-#     for ssic in get_irrep_components(ssymbed)
-#         i1 = (ssic.normal.irrep_index, 0)
-#         i2 = (ssic.normal.irrep_index, ssic.rest.irrep_index)
-#         parent[i2] = i1
-#     end
-
-#     nodes = sort(unique(union(collect(keys(parent)), collect(values(parent)))))
-#     node_lookup = Dict(k => "node$i" for (i, k) in enumerate(nodes))
-
-#     for node in nodes
-#         if !haskey(parent, node)
-#             c = node_lookup[node]
-#             println("$c -> node0")
-#         end
-#     end
-
-#     for (k, v) in parent
-#         c = node_lookup[k]
-#         p = node_lookup[v]
-#         println("$c -> $p")
-#     end
-# end
-
-# function breakup(ssymbed)
-
-#     foo = Dict()
-
-#     nodes = []
-#     for ssic in get_irrep_components(ssymbed)
-#         ssic.normal.irrep_index
-#         ssic.normal.irrep_component
-#         k1 = (ssic.normal.irrep_index, ssic.normal.irrep_component)
-
-#         if k1 ∉ nodes
-#             push!(nodes, k1)
-#         end
-#         if !haskey(foo, k1)
-#             foo[k1] = Dict("irrep_index" => k1[1], "irrep_component" => k1[2],
-#                            "little_group" => symmetry(ssic.rest.symmetry).hermann_mauguin,
-#                            "children"=> [])
-#         end
-#         push!(foo[k1]["children"],
-#                 Dict("irrep_index" => ssic.rest.irrep_index,
-#                      "irrep_component" => ssic.rest.irrep_component))
-
-
-#     end
-#     bar = [foo[k] for k in nodes]
-#     return bar
-# end
-
-# using JSON
-
-# println(JSON.json(breakup(ssymbed)))
-# exit()
-
-
 
 function myshow(io::IO, ssic::SymmorphicIrrepComponent)
     tsymbed = ssic.normal.symmetry
@@ -138,8 +66,6 @@ for ssic in get_irrep_components(ssymbed)
 end
 
 
-# exit()
-
 ## Full Solution
 
 # Full solution too costly
@@ -151,7 +77,6 @@ if false
 else
     alleigenvalues1 = nothing
 end
-
 
 
 ## Using translation symmetry only
@@ -185,7 +110,6 @@ if true
 end
 
 
-
 if false
     println("## Point Symmetry Only")
     alleigenvalues2 = Float64[]
@@ -193,14 +117,13 @@ if false
     for qn in quantum_number_sectors(hs)
         hssr = represent(hs, [qn], UInt, DictIndexedVector);
         for psic in get_irrep_components(psymbed)
-                rhssr = symmetry_reduce_serial(hssr, psic)
-                rhssr2 = symmetry_reduce_parallel(hssr, psic)
-                dimension(rhssr) == 0 && continue
-                m = Matrix(represent(rhssr, j1))
-                m2 = Matrix(represent(rhssr2, j1))
-                append!(alleigenvalues2, eigvals(Hermitian(m)))
-                append!(alleigenvalues3, eigvals(Hermitian(m2)))
-            # end
+            rhssr = symmetry_reduce_serial(hssr, psic)
+            rhssr2 = symmetry_reduce_parallel(hssr, psic)
+            dimension(rhssr) == 0 && continue
+            m = Matrix(represent(rhssr, j1))
+            m2 = Matrix(represent(rhssr2, j1))
+            append!(alleigenvalues2, eigvals(Hermitian(m)))
+            append!(alleigenvalues3, eigvals(Hermitian(m2)))
         end
     end
     sort!(alleigenvalues2)

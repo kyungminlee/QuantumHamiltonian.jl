@@ -17,7 +17,7 @@ using QuantumHamiltonian
 # ## Lattice
 
 x = 0.2
-unitcell = make_unitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
+unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
 addsite!(unitcell, "A", FractCoord([x, x + 0.5]))
 addsite!(unitcell, "B", FractCoord([1 - x, 0.5 - x]))
 addsite!(unitcell, "C", FractCoord([0.5 - x, x]))

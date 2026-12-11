@@ -45,7 +45,6 @@ using QuantumHamiltonian
             @test_throws BoundsError bitwidth(dhsr, 0)
             @test bitwidth(dhsr, 2) == 1
             @test bitwidth(dhsr, 4) == 2
-            # @test bitwidth(phsr, 100) == 0
             @test_throws BoundsError bitoffset(dhsr, 0)
             @test bitoffset(dhsr, 1) == 0
             @test bitoffset(dhsr, 2) == 1
@@ -53,13 +52,10 @@ using QuantumHamiltonian
             @test bitoffset(dhsr, 4) == 3
             @test bitoffset(dhsr, 5) == 5
             @test bitoffset(dhsr, 6) == 7
-            # @test bitoffset(phsr, 100) == 7
             @test get_bitmask(dhsr, 2) == 0b0000010
             @test get_bitmask(dhsr, 4) == 0b0011000
-            # @test get_quantum_numbers(phsr) == [(x,) for x in -7:2:7]
             @test get_quantum_number(dhsr, 0b00_00_0_0_0) == (7,)
             @test get_quantum_number(dhsr, 0b00_10_1_0_0) == (1,)
-            # @test get_tags(phsr) == [((x,), (y,)) for y in -4:2:4 for x in -3:2:3]
             @test get_tag(dhsr, 0b00_00_0_0_0, Val(:QuantumNumberAsTag)) == (7,)
             @test get_tag(dhsr, 0b00_10_1_0_0, Val(:QuantumNumberAsTag)) == (1,)
             @test_throws ArgumentError get_tag(dhsr, 0b0, Val(:SomethingElse))
@@ -82,7 +78,6 @@ using QuantumHamiltonian
             @test length(bl) == 3*3*2*2*2
             @test Set(bl) == Set(get_basis_list(hsr))
             for (i, b) in enumerate(bl)
-                # @test get_basis_index_amplitude(dhsr, b) == (index=i, amplitude=1)
                 @test get_basis_state(dhsr, i) == b
             end
         end
@@ -97,6 +92,14 @@ using QuantumHamiltonian
             hsr = represent(hs, [(1,), (3,)])
             dhsr = sectorslice(dhsr0, x-> x == (1,) || x == (3,))
             QuantumHamiltonian.checkvalid(dhsr)
+
+            # selection by a list of tags, in any order and with tags that are absent
+            let dhsr2 = sectorslice(dhsr0, [(3,), (1,), (101,)])
+                QuantumHamiltonian.checkvalid(dhsr2)
+                @test collect(dhsr2.tags) == collect(dhsr.tags)
+                @test dhsr2.components == dhsr.components
+                @test get_basis_list(dhsr2) == get_basis_list(dhsr)
+            end
 
             @test dimension(dhsr) == dimension(hsr)
             @test length(dhsr.components) == 2

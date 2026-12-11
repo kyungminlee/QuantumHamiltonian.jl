@@ -11,11 +11,9 @@ using StaticArrays
         @testset "constructor" begin
             hilbert_space = HilbertSpace([spinsite for i in 1:4])
             basis_list = UInt[0b0011, 0b0101, 0b0110, 0b1001, 0b1010, 0b1100] # for Sz=0 sector
-            # basis_lookup = FrozenSortedArrayIndex(basis_list)
             basis = DictIndexedVector(basis_list)
             
             hsr1 = represent(hilbert_space, basis_list)
-            # hsr2 = represent(hilbert_space, [0])
             hsr2 = represent(hilbert_space, [0])
             hsr3 = HilbertSpaceRepresentation(hilbert_space, basis)
             @test hsr1 == hsr2
@@ -87,7 +85,6 @@ using StaticArrays
         @test sectors == QN[(2, -2), (2, 0), (2, 2), (3, -3), (3, -1), (3, 1), (3, 3)]
         
         @testset "represent" begin
-            # for represent in [represent_array, represent_dict]
             for BT in [SortedIndexedVector, DictIndexedVector]
                 hsr_all = represent(hs, UInt, BT)
                 @test collect(hsr_all.basis) == UInt[
@@ -133,8 +130,6 @@ using StaticArrays
                 
                 @test represent(hs, QN[( 3, 3), ( 3, 1)], UInt, BT).basis == [0b0001, 0b0010, 0b0101, 0b1001]
                 @test represent(hs, UInt[0b0001, 0b0010, 0b0101, 0b1001], BT).basis == UInt[0b0001, 0b0010, 0b0101, 0b1001]
-                # order
-                # @test represent(hs, UInt[0b0101, 0b0001, 0b0010,0b1001]).basis != UInt[0b0001, 0b0010, 0b0101, 0b1001]
             end
         end
     end # tJ

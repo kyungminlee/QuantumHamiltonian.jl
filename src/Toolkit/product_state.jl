@@ -1,5 +1,20 @@
 export product_state
 
+"""
+    product_state(hs::HilbertSpace, local_states, [BR=UInt])
+    product_state(hsr::HilbertSpaceRepresentation, local_states)
+
+Return the product state ``\\bigotimes_i \\vert \\psi_i \\rangle``, where `local_states[i]` is the
+vector of amplitudes of ``\\vert \\psi_i \\rangle`` in the states of site `i`.
+`local_states` is a vector or a tuple of vectors of numbers, one for each site.
+
+With a Hilbert space the result is a [`SparseState`](@ref) with binary representation type `BR`.
+With a Hilbert space representation the result is a `Vector` in the basis of `hsr`;
+components outside of the basis of `hsr` are dropped.
+
+Throw an `ArgumentError` if the number of local states is not the number of sites,
+or if the length of a local state is not the dimension of its site.
+"""
 function product_state(
     hs::HilbertSpace,
     local_states::AbstractVector,

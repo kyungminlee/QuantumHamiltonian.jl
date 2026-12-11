@@ -7,7 +7,6 @@ using QuantumHamiltonian
 
     s1 = [spinhalfsite for i in 1:8]
     s2 = [spinonesite for i in 1:4]
-    # s2 = s1
     hs = HilbertSpace(vcat(s1, s2))
     
     @testset "no quantum number" begin
@@ -54,15 +53,5 @@ using QuantumHamiltonian
             @test sort(bl) == sort(bl2)
         end
 
-        # @show @allocated represent(hs, [(0,)])
-        # @show @allocated let
-        #     hsr1 = represent(HilbertSpace(s1))
-        #     hsr2 = hsr1
-        #     phsr = ProductHilbertSpaceRepresentation(hsr1, hsr2)
-        #     dphsr = sectorslice(
-        #         decompose(phsr),
-        #         x -> reduce((z,w) -> z .+ w, x) == (0,)
-        #     )
-        # end
     end
 end

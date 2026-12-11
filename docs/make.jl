@@ -5,9 +5,13 @@ makedocs(
     modules=[QuantumHamiltonian],
     doctest=true,
     sitename="QuantumHamiltonian.jl",
-    format=Documenter.HTML(prettyurls=!("local" in ARGS)),
+    format=Documenter.HTML(
+        prettyurls=!("local" in ARGS),
+        # the API page lists every docstring of the package on one page
+        size_threshold_warn=200 * 2^10,
+        size_threshold=400 * 2^10,
+    ),
     authors="Kyungmin Lee",
-    warnonly=[:missing_docs],
     checkdocs=:all,
     pages = [
         "Home" => "index.md",
@@ -25,7 +29,9 @@ makedocs(
     ]
   )
 
-deploydocs(;
-    repo="github.com/kyungminlee/QuantumHamiltonian.jl.git",
-    devbranch="main",
-)
+if !("local" in ARGS)
+    deploydocs(;
+        repo="github.com/kyungminlee/QuantumHamiltonian.jl.git",
+        devbranch="main",
+    )
+end

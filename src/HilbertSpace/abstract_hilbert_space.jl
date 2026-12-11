@@ -8,13 +8,20 @@ export update, get_state_index, get_state
 ## TODO: Think about this
 AbstractQuantumNumber = Integer
 
+"""
+    AbstractHilbertSpace{QN}
+
+Abstract type for a Hilbert space whose basis states carry Abelian quantum numbers of
+type `QN`, a tuple of integers. A basis state is encoded as an unsigned integer (binary
+representation), in which each site takes a fixed range of bits.
+The concrete types are [`HilbertSpace`](@ref) and [`ProductHilbertSpace`](@ref).
+"""
 abstract type AbstractHilbertSpace{QN<:Tuple{Vararg{AbstractQuantumNumber}}} end
 
 qntype(::T) where {T<:AbstractHilbertSpace} = qntype(T)
 tagtype(::T, strategy::Val) where {T<:AbstractHilbertSpace} = tagtype(T, strategy)
 
 qntype(::Type{<:AbstractHilbertSpace{QN}}) where {QN} = QN
-# tagtype(::Type{<:AbstractHilbertSpace{QN}}) where {QN}
 
 function get_bitmask(hs::AbstractHilbertSpace, ::Type{BR}=UInt)::BR where {BR<:Unsigned}
     return make_bitmask(bitwidth(hs), BR)

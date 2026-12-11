@@ -3,15 +3,26 @@ function spin_system(n_sites::Integer, S::Integer, ::Type{BR}=UInt) where {BR<:U
 end
 
 """
-    spin_system(n_sites, S=1//2)
+    spin_system(n_sites, S=1//2, [BR=UInt])
 
-Create a Hilbert space of a spin-`S` system of `n_sites` sites.
-The local states are ordered from `Sz = +S` (state 1) down to `Sz = -S`,
-and each carries the quantum number `2Sz`.
+Create a Hilbert space of a spin-`S` system of `n_sites` sites, with binary type `BR` for the
+operators. `S` is a positive integer or half-integer (`Integer` or `Rational`).
+The local states are ordered from `Sz = +S` (state 1) down to `Sz = -S`, are named
+`"Sz=\$Sz"` (e.g. `"Sz=1//2"`), and each carries the quantum number `2Sz`.
 
 # Returns
-- `(hilbert_space, spin)`: `spin(isite, j)` is the spin operator at `isite`,
-  with `j` one of `:x`, `:y`, `:z`, `:+`, `:-`.
+- `(hilbert_space, spin)`: `spin(isite, j)` is the **spin** operator at site `isite`.
+  `j` is one of `:x`, `:y`, `:z`, `:+`, `:-`; any other symbol throws an `ArgumentError`.
+
+The operators are the spin operators with `ħ = 1`: `spin(i, :z)` has eigenvalues
+`S, S-1, …, -S`, `spin(i, :+)` and `spin(i, :-)` are the ladder operators with
+`⟨m±1|S±|m⟩ = √(S(S+1) - m(m±1))`, `Sx = (S⁺ + S⁻)/2`, and `Sy = -i(S⁺ - S⁻)/2`, so that
+`Sx² + Sy² + Sz² = S(S+1)`. The amplitudes are `Float64` (`ComplexF64` for `:y`).
+
+For `S = 1//2` these are half the Pauli matrices: `spin(i, :x)`, `spin(i, :y)`, `spin(i, :z)`
+are `σx/2`, `σy/2`, `σz/2`, whereas the function returned by [`spin_half_system`](@ref)
+gives the Pauli matrices `σx`, `σy`, `σz` themselves. The `:+` and `:-` operators of the two
+are the same.
 """
 function spin_system(n_sites::Integer, S::Rational=1//2, ::Type{BR}=UInt) where {BR<:Unsigned}
     if (S <= 0)

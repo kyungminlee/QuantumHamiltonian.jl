@@ -34,21 +34,13 @@ First you need to create a Hilbert space representation:
 And then you can create operator representation using the Hilbert space representation from above:
 1. Define `Operator`s
 1. Create `OperatorRepresentation` or `ReducedOperatorRepresentation` using `HilbertSpaceRepresentation` or `ReducedHilbertSpaceRepresentation`
-1. Depending on what is more efficient,
+1. Use the representation matrix-free (it is an `AbstractMatrix`, and supports `*` and `mul!` with vectors), or convert it with `sparse` or `Matrix`, depending on what is more efficient
 
 ## Installation
 
-`QuantumHamiltonian.jl` is not yet registered on the Julia package registry. You
-can install it using its URL as
-```julia
-]add https://github.com/kyungminlee/QuantumHamiltonian.jl.git
-```
-Since, however, `QuantumHamiltonian.jl` depends on other packages including [`LatticeTools.jl`](https://github.com/kyungminlee/LatticeTools.jl), it is convenient to add a custom registry.
-In Julia, type
-```sh
-]registry add https://github.com/kyungminlee/KyungminLeeRegistry.jl.git
-```
-After this, you can
-```julia
-]add QuantumHamiltonian
+The package is registered in [KyungminLeeRegistry](https://github.com/kyungminlee/KyungminLeeRegistry.jl).
+
+```julia-repl
+pkg> registry add https://github.com/kyungminlee/KyungminLeeRegistry.jl.git
+pkg> add QuantumHamiltonian
 ```

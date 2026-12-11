@@ -5,6 +5,11 @@ export get_basis_list, get_basis_iterator, get_basis_state, get_basis_index_ampl
 
 """
     AbstractHilbertSpaceRepresentation{BR, S}
+
+Abstract type for the representation of a Hilbert space, i.e. a Hilbert space together
+with a list of basis states. `BR<:Unsigned` is the type of the binary representation of the
+basis states, and `S<:Number` is the type of the amplitudes returned by
+[`get_basis_index_amplitude`](@ref).
 """
 abstract type AbstractHilbertSpaceRepresentation{BR<:Unsigned, S<:Number} end
 

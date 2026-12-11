@@ -4,6 +4,14 @@ export get_element
 
 export getiterator
 
+"""
+    getiterator(op, brow, :)
+    getiterator(op, :, bcol)
+
+Return an iterator over the nonzero elements of a row or a column of the operator `op`.
+`getiterator(op, brow, :)` is [`get_row_iterator`](@ref)`(op, brow)` and yields `bcol => amplitude`;
+`getiterator(op, :, bcol)` is [`get_column_iterator`](@ref)`(op, bcol)` and yields `brow => amplitude`.
+"""
 function getiterator(op::AbstractOperator, brow::Unsigned, ::Colon)
     return get_row_iterator(op, brow)
 end

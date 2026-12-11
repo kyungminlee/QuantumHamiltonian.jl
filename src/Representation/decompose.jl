@@ -1,5 +1,14 @@
 export decompose
 
+"""
+    decompose(hsr, tagstrategy=Val(:QuantumNumberAsTag))
+
+Split the basis of the Hilbert space representation `hsr` into sectors and return a
+[`DecomposedHilbertSpaceRepresentation`](@ref) with one component for each sector.
+With the default `tagstrategy` the sectors are labelled by quantum number.
+For a [`ProductHilbertSpaceRepresentation`](@ref), each factor is decomposed, and the
+components are the products of the components of the factors, labelled by the tuple of their tags.
+"""
 function decompose(
     hsr::HilbertSpaceRepresentation{BR, HS, BT},
     tagstrategy::Val{TS}=Val(:QuantumNumberAsTag)

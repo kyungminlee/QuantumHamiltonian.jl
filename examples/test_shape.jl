@@ -2,7 +2,6 @@ using SparseArrays
 using LinearAlgebra
 using QuantumHamiltonian
 using LatticeTools
-# using MinimalPerfectHash
 
 n_sites = 7;
 (hs, σ) = QuantumHamiltonian.Toolkit.spin_half_system(n_sites)

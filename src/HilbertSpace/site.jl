@@ -8,6 +8,8 @@ export get_state_index
 
 
 qntype(::T) where T = qntype(T)
+# without this, `qntype` of an unsupported type would call itself forever
+qntype(::Type{T}) where T = throw(MethodError(qntype, (Type{T},)))
 
 
 """
@@ -70,14 +72,6 @@ struct Site{QN<:Tuple{Vararg{AbstractQuantumNumber}}}<:AbstractHilbertSpace{QN}
     states::Vector{State{QN}}
     Site(states::AbstractVector{State{QN}}) where QN = new{QN}(states)
 end
-
-
-# """
-#     qntype(::Type{Site{QN}})
-
-# Returns the quantum number type of the given site type.
-# """
-# qntype(::Type{Site{QN}}) where QN = QN
 
 
 Base.:(==)(lhs::Site{Q1}, rhs::Site{Q2}) where {Q1, Q2} = lhs.states == rhs.states

@@ -20,9 +20,7 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
         
         let
             A = σ(1, :x)
-            #@show simplify(A + A)
             @test isa(A + A, SumOperator)
-            #@test isa(simplify(A + A), PureOperator)
         end
         
         @testset "pureop" begin
@@ -49,6 +47,14 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
         @testset "sumop" begin
             @test simplify(SumOperator{Float64, UInt}([])) == NullOperator()
             @test simplify(0 * σ(1, :+) + 0 * σ(1, :+)) == NullOperator()
+            @testset "tol" begin
+                s = σ(1, :+) + 1E-10 * σ(2, :+)
+                @test isa(simplify(s), PureOperator{Float64, UInt})
+                @test isa(simplify(s; tol=1E-2), PureOperator{Float64, UInt})
+                # a tolerance tighter than the default keeps the small term
+                @test isa(simplify(s; tol=1E-12), SumOperator{Float64, UInt})
+                @test isa(simplify(s; tol=0), SumOperator{Float64, UInt})
+            end
             @testset "complex_nonvanish" begin
                 s = σ(1, :+) + σ(1, :+) * (1.0 + 1.0im)
                 @test isa(s, SumOperator{ComplexF64, UInt})

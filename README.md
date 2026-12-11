@@ -10,7 +10,8 @@
 
 ## Installation
 
-To install, type the following in Julia's package Pkg REPL-mode:
+The package is registered in [KyungminLeeRegistry](https://github.com/kyungminlee/KyungminLeeRegistry.jl).
+
 ```julia-repl
 pkg> registry add https://github.com/kyungminlee/KyungminLeeRegistry.jl.git
 pkg> add QuantumHamiltonian

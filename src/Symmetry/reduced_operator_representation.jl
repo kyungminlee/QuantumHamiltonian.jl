@@ -36,6 +36,20 @@ get_space(arg::ReducedOperatorRepresentation) = arg.reduced_hilbert_space_repres
 get_operator(arg::ReducedOperatorRepresentation) = arg.operator
 
 
+"""
+    represent(rhsr::ReducedHilbertSpaceRepresentation, op::AbstractOperator)
+
+Represent the operator `op` in the symmetry-reduced Hilbert space representation `rhsr`,
+and return a [`ReducedOperatorRepresentation`](@ref).
+
+!!! warning
+    `op` must be invariant under every symmetry operation used to construct `rhsr`
+    (see [`isinvariant`](@ref)). This is not checked: the reduced representation does not
+    keep the symmetry operations it was built from. The matrix elements are computed from
+    the representative basis state of each basis vector alone, so for an operator that
+    is not invariant the result is silently wrong; it is not the projection of `op` onto
+    the sector. Use [`transition_matrix`](@ref) for such an operator.
+"""
 function represent(rhsr::RHSR, op::O) where {RHSR<:ReducedHilbertSpaceRepresentation, O<:AbstractOperator}
     return ReducedOperatorRepresentation(rhsr, op)
 end
@@ -66,13 +80,11 @@ function get_row_iterator(
 
     # H_r = U H U†
     full_iter = let inv_ampl_row = one(S) / ampl_row,
-                    # basis_lookup = rhsr.parent.basis_lookup,
                     basis = rhsr.parent.basis,
                     basis_mapping_index::Vector{Int} = rhsr.basis_mapping_index,
                     basis_mapping_amplitude::Vector{S} = rhsr.basis_mapping_amplitude,
                     operator = opr.operator
         function element(bcol::BR, ampl::S)::Pair{Int, S}
-            # icol_p = get(basis_lookup, bcol, -1)
             icol_p = findindex(basis, bcol)
             (icol_p > 0) || return (-1 => ampl)
             icol_r = basis_mapping_index[icol_p]
@@ -94,19 +106,16 @@ function get_column_iterator(
     hsr = rhsr.parent
 
     bcol::BR = rhsr.basis[icol_r]
-    # icol_p::Int = hsr.basis_lookup[bcol]
     icol_p::Int = findindex(hsr.basis, bcol)
     ampl_col::S = rhsr.basis_mapping_amplitude[icol_p]
 
     # H_r = U† H U
     full_iter = let inv_ampl_col = one(S) / conj(ampl_col),
-                    # basis_lookup = rhsr.parent.basis_lookup,
                     basis = rhsr.parent.basis,
                     basis_mapping_index::Vector{Int} = rhsr.basis_mapping_index,
                     basis_mapping_amplitude::Vector{S} = rhsr.basis_mapping_amplitude,
                     operator = opr.operator
         function element(brow::BR, ampl::S)::Pair{Int, S}
-            # irow_p = get(basis_lookup, brow, -1)
             irow_p = findindex(basis, brow)
             (irow_p > 0) || return (-1 => ampl)
             irow_r = basis_mapping_index[irow_p]
@@ -132,7 +141,6 @@ function get_element(
             throw(BoundsError(opr, [irow_r, icol_r]))
         end
     end
-    #return @inbounds sum(ampl for (irow_r2, ampl::S) in get_column_iterator(opr, icol_r) if irow_r2 == irow_r)
     return @inbounds mapreduce(
         identity,
         +,

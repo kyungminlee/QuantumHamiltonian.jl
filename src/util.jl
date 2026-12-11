@@ -47,6 +47,25 @@ tupleone(::Type{T}) where {T<:Tuple} = ((one(S) for S in T.parameters)...,)
 tuplezero(::T) where {T<:Tuple} = ((zero(S) for S in T.parameters)...,)
 tupleone(::T) where {T<:Tuple} = ((one(S) for S in T.parameters)...,)
 
+"""
+    make_bitmask(msb, [BR=UInt])
+    make_bitmask(msb, lsb, [BR=UInt])
+
+Return a bit mask of type `BR` whose bits `lsb, lsb+1, …, msb-1` are set (counting from
+zero at the least significant bit), and the others unset. `lsb` defaults to 0,
+in which case the lowest `msb` bits are set.
+
+# Examples
+```jldoctest
+julia> using QuantumHamiltonian
+
+julia> make_bitmask(3, UInt8)
+0x07
+
+julia> make_bitmask(5, 2, UInt8)
+0x1c
+```
+"""
 function make_bitmask(msb::Integer, ::Type{BR}=UInt) where {BR<:Unsigned}
     return one(BR) << msb - one(BR)
 end
@@ -57,6 +76,21 @@ function make_bitmask(msb::Integer, lsb::Integer, ::Type{BR}=UInt) where {BR<:Un
     return mask ⊻ submask
 end
 
+"""
+    bitsplit(bitwidths, bvec)
+
+Split the binary number `bvec` into a tuple of binary numbers, the `i`th of which has
+`bitwidths[i]` bits. The first element takes the least significant bits.
+It is the inverse of [`bitjoin`](@ref).
+
+# Examples
+```jldoctest
+julia> using QuantumHamiltonian
+
+julia> bitsplit((2, 3), 0b10111)
+(0x03, 0x05)
+```
+"""
 function bitsplit(bitwidths::NTuple{N, Integer}, bvec::BR) where {N, BR<:Unsigned}
     out = BR[]
     for wi in bitwidths
@@ -68,9 +102,29 @@ function bitsplit(bitwidths::NTuple{N, Integer}, bvec::BR) where {N, BR<:Unsigne
     return tuple(out...)
 end
 
-function bitjoin(bitwidths::NTuple{N, Integer}, bvecs::NTuple{N, BRi}, ::Type{BR}=BRi) where {N, BRi<:Unsigned, BR<:Unsigned}
+"""
+    bitjoin(bitwidths, bvecs, [BR])
+
+Join the binary numbers `bvecs` into a single binary number of type `BR` (the type of the
+elements of `bvecs`, by default), using the lowest `bitwidths[i]` bits of `bvecs[i]`.
+The first element is put at the least significant bits.
+It is the inverse of [`bitsplit`](@ref).
+
+# Examples
+```jldoctest
+julia> using QuantumHamiltonian
+
+julia> bitjoin((2, 3), (0x03, 0x05))
+0x17
+```
+"""
+function bitjoin(
+    bitwidths::Tuple{Integer, Vararg{Integer, N}},
+    bvecs::Tuple{BRi, Vararg{BRi, N}},
+    ::Type{BR}=BRi,
+) where {N, BRi<:Unsigned, BR<:Unsigned}
     bvec = zero(BR)
-    for i in N:-1:1
+    for i in (N+1):-1:1
         wi = bitwidths[i]
         @boundscheck wi >= 0 || throw(ArgumentError("bitwidths should be nonnegative"))
         bi = bvecs[i]
@@ -81,6 +135,15 @@ function bitjoin(bitwidths::NTuple{N, Integer}, bvecs::NTuple{N, BRi}, ::Type{BR
     return bvec
 end
 
+bitjoin(::Tuple{}, ::Tuple{}, ::Type{BR}) where {BR<:Unsigned} = zero(BR)
+
+"""
+    merge_vec(x, y)
+
+Merge two sorted vectors `x` and `y` into a single sorted vector.
+Elements appearing in both are all kept, so the length of the result is the sum of the
+lengths of the two.
+"""
 function merge_vec(x::AbstractVector{T}, y::AbstractVector{T})::Vector{T} where {T}
     (nx, ny) = (1, 1)
     z = T[]
@@ -107,6 +170,12 @@ function merge_vec(x::AbstractVector{T}, y::AbstractVector{T})::Vector{T} where 
     return z
 end
 
+"""
+    choptol!(d::Dict, tol)
+
+Delete, in place, the entries of the dictionary `d` whose values have absolute value
+smaller than `tol`, and return `d`.
+"""
 function choptol!(d::Dict{K, V}, tol::Real) where {K, V<:Number}
     to_delete = K[k for (k, v) in d if abs(v) < tol]
     for k in to_delete
@@ -168,24 +237,3 @@ function compress(bitwidths::AbstractVector{<:Integer}, data::AbstractVector{<:I
     return out
 end
 
-
-# # Not used (as of 2020.04.21)
-# export elmax, elmin
-# export elmaximum, elminimum
-#
-# elmax(x::S, y::S) where {S<:Number} = max(x,y)
-# elmax(x::T, y::T) where {T<:Tuple{<:Number}} = (max(first(x), first(y)),)
-#
-# function elmax(x::T, y::T) where {T<:Tuple{<:Number, <:Number, Vararg{<:Number}}}
-#   return (max(first(x), first(y)), elmax(x[2:end], y[2:end])...)
-# end
-#
-# elmin(x::S, y::S) where {S<:Number} = max(x,y)
-# elmin(x::T, y::T) where {T<:Tuple{<:Number}} = (max(first(x), first(y)),)
-#
-# function elmin(x::T, y::T) where {T<:Tuple{<:Number, <:Number, Vararg{<:Number}}}
-#   return (max(first(x), first(y)), elmax(x[2:end], y[2:end])...)
-# end
-#
-# elmaximum(arr::AbstractArray) = mapreduce(identity, elmax, arr)
-# elminimum(arr::AbstractArray) = mapreduce(identity, elmin, arr)

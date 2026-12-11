@@ -20,6 +20,9 @@ using QuantumHamiltonian
         @test bvecs == (UInt(0b010), UInt(0b1011), UInt(0b101))
         @test bvec == bvec2
         @test bitjoin(bw, (UInt(0b1111111), UInt(0b0), UInt(0b1111111))) == UInt(0b1110000111) # test for bit overflow
+        @test bitjoin(bw, bvecs, UInt128) === UInt128(bvec)
+        @test bitjoin((3,), (0x0F,)) === 0x07
+        @test bitjoin((), (), UInt8) === 0x00
     end
 
     @testset "compress" begin

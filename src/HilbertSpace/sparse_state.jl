@@ -24,8 +24,8 @@ mutable struct SparseState{Scalar<:Number, BR}
         return new{Scalar, BR}(components)
     end
 
-    function SparseState(components::Pair{BR, Scalar}...) where {Scalar, BR}
-        return new{Scalar, BR}(Dict{BR, Scalar}(components))
+    function SparseState(component::Pair{BR, Scalar}, components::Pair{BR, Scalar}...) where {Scalar, BR}
+        return new{Scalar, BR}(Dict{BR, Scalar}(component, components...))
     end
 
     function SparseState{Scalar, BR}(binrep::BR) where {Scalar, BR}
@@ -223,7 +223,7 @@ end
 
 function LinearAlgebra.dot(lhs::SparseState{SL, BL}, rhs::SparseState{SR, BR}) where {SL, BL, SR, BR}
     allkeys = intersect(keys(lhs.components), keys(rhs.components))
-    return sum(conj(lhs[k]) * rhs[k] for k in allkeys)
+    return sum((conj(lhs[k]) * rhs[k] for k in allkeys); init=zero(promote_type(SL, SR)))
 end
 
 

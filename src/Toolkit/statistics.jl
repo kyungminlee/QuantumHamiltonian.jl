@@ -6,8 +6,9 @@ using StatsBase
 
 Estimate the density of nonzero elements in the abstract operator representation.
 Returns mean and error of the density.
-`nsample` should be greater than 2.
+`nsample` should be no less than 2.
 If the dimension of the operator representation is less than 10, exact counting of nonzero elements is performed.
+Matrix elements that leave the represented space are not counted.
 """
 function estimate_density(
     rng::AbstractRNG,
@@ -20,6 +21,8 @@ function estimate_density(
     function column_density(col::Integer)
         empty!(vals)
         for (i, v) in get_column_iterator(m, col)
+            # Elements that leave the represented space are reported with row index -1.
+            1 <= i <= dim || continue
             vals[i] = get(vals, i, zero(T)) + v
         end
         choptol!(vals, tol)

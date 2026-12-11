@@ -94,7 +94,6 @@ get_basis_iterator(hsr::DecomposedHilbertSpaceRepresentation) = Iterators.flatte
 
 function get_basis_state(hsr::DecomposedHilbertSpaceRepresentation, index::Integer)
     (1 <= index <= dimension(hsr)) || throw(BoundsError(hsr, index))
-    # @show index, hsr.offsets
     index -= 1
     c = searchsortedlast(hsr.offsets, index)
     index -= hsr.offsets[c]
@@ -124,7 +123,12 @@ basespace(hsr::DecomposedHilbertSpaceRepresentation) = hsr.hilbertspace
 
 
 """
-    Predicate on the tags
+    sectorslice(hsr::DecomposedHilbertSpaceRepresentation, predicate::Function)
+    sectorslice(hsr::DecomposedHilbertSpaceRepresentation, tags::AbstractVector)
+
+Return a [`DecomposedHilbertSpaceRepresentation`](@ref) with the sectors of `hsr` whose tag
+satisfies `predicate`, or is an element of `tags`. The order of the sectors is that of `hsr`;
+tags which `hsr` does not have are ignored.
 """
 function sectorslice(
     hsr::DecomposedHilbertSpaceRepresentation{BR, S, HS, HSR, TS, TT},
@@ -137,15 +141,12 @@ function sectorslice(
 end
 
 
-"""
-    Predicate on the tags
-"""
 function sectorslice(
     hsr::DecomposedHilbertSpaceRepresentation{BR, S, HS, HSR, TS, TT},
     tags::AbstractVector{TT}
 ) where {BR, S, HS, HSR, TS, TT}
     indices = findall(x -> x in tags, hsr.tags)
-    tags_sel = tags[indices]
+    tags_sel = hsr.tags[indices]
     components = hsr.components[indices]
     DecomposedHilbertSpaceRepresentation(hsr.hilbertspace, tags_sel, components, Val(TS))
 end

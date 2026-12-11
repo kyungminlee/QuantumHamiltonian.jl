@@ -76,7 +76,6 @@ function hs_get_basis_list(
     sector_basis_list = Dict{QN, Vector{BR}}(tuplezero(QN) => BR[BR(0x0)])
     new_sector_basis_list = Dict{QN, Vector{BR}}()
 
-    #sl = Threads.SpinLock()
     for i in 1:n_sites
         empty!(new_sector_basis_list)
         # @threads
@@ -91,9 +90,7 @@ function hs_get_basis_list(
                     )
                 end
             end
-            #lock(sl)
             new_sector_basis_list[q] = new_sector_basis_list_q
-            #unlock(sl)
         end
         sector_basis_list, new_sector_basis_list = new_sector_basis_list, sector_basis_list
     end

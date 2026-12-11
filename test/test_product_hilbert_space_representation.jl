@@ -35,7 +35,7 @@ using QuantumHamiltonian
             @test_throws BoundsError bitwidth(phsr, 0)
             @test bitwidth(phsr, 2) == 1
             @test bitwidth(phsr, 4) == 2
-            @test bitwidth(phsr, 100) == 0
+            @test_throws BoundsError bitwidth(phsr, 100)
             @test_throws BoundsError bitoffset(phsr, 0)
             @test bitoffset(phsr, 1) == 0
             @test bitoffset(phsr, 2) == 1
@@ -46,10 +46,8 @@ using QuantumHamiltonian
             @test bitoffset(phsr, 100) == 7
             @test get_bitmask(phsr, 2) == 0b0000010
             @test get_bitmask(phsr, 4) == 0b0011000
-            # @test get_quantum_numbers(phsr) == [(x,) for x in -7:2:7]
             @test get_quantum_number(phsr, 0b00_00_0_0_0) == (7,)
             @test get_quantum_number(phsr, 0b00_10_1_0_0) == (1,)
-            # @test get_tags(phsr) == [((x,), (y,)) for y in -4:2:4 for x in -3:2:3]
             @test get_tag(phsr, 0b00_00_0_0_0, Val(:QuantumNumberAsTag)) == ((3,), (4,))
             @test get_tag(phsr, 0b00_10_1_0_0, Val(:QuantumNumberAsTag)) == ((1,), (0,))
             @test extract(phsr, 0b00_00_0_0_0) == CartesianIndex(1,1,1,1,1)

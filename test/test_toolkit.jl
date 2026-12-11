@@ -164,7 +164,6 @@ using QuantumHamiltonian
             σx1 = represent(hsr, sum(pauli(i, :+)*pauli(mod(i, n_sites)+1, :-) for i in 1:n_sites))
             d = sum( .! iszero.(Matrix(σx1))) / length(σx1)
             d2 = QuantumHamiltonian.Toolkit.estimate_density(σx1; nsample=10)
-            # @test isapprox(d, d2[1]; atol=max(Base.rtoldefault(Float64), d2[2]*2))
             @test d == d2[1] && iszero(d2[2])
         end
 
@@ -176,6 +175,19 @@ using QuantumHamiltonian
             d = sum( .! iszero.(Matrix(σx1))) / length(σx1)
             d2 = QuantumHamiltonian.Toolkit.estimate_density(σx1; nsample=10)
             @test isapprox(d, d2[1]; atol=max(Base.rtoldefault(Float64), d2[2]*5))
+        end
+
+        @testset "elements outside the represented space" begin
+            # σx changes Sz, so some elements of each column leave the sector.
+            n_sites = 6
+            (hs, pauli) = QuantumHamiltonian.Toolkit.spin_half_system(n_sites)
+            hsr = represent(hs, [(0,)])
+            op = sum(pauli(i, :x)*pauli(i+1, :x) for i in 1:(n_sites-1)) + pauli(1, :x)
+            opr = represent(hsr, op)
+            d = count(!iszero, Matrix(opr)) / length(opr)
+            d2 = QuantumHamiltonian.Toolkit.estimate_density(opr; nsample=dimension(hsr))
+            @test d2[1] ≈ d
+            @test iszero(d2[2])
         end
     end
 end

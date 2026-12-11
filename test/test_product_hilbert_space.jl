@@ -30,7 +30,7 @@ using QuantumHamiltonian
     @test_throws BoundsError bitwidth(phs, 0)
     @test bitwidth(phs, 2) == 1
     @test bitwidth(phs, 4) == 2
-    @test bitwidth(phs, 100) == 0
+    @test_throws BoundsError bitwidth(phs, 100)
     @test_throws BoundsError bitoffset(phs, 0)
     @test bitoffset(phs, 1) == 0
     @test bitoffset(phs, 2) == 1

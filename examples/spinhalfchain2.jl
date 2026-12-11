@@ -46,8 +46,6 @@ let
 
             rhssr = symmetry_reduce_serial(hssr, tsic)
             rhssr2 = symmetry_reduce_parallel(hssr, tsic)
-            #j1_redrep = represent(rhssr, j1)
-            #m =  Matrix(j1_redrep)
             if dimension(rhssr) == 0
                 continue
             end
@@ -76,25 +74,18 @@ let
             for psym_irrep_compo in 1:irrep_dimension(psym, psym_irrep_index)
                 psic = IrrepComponent(psymbed, psym_irrep_index, psym_irrep_compo)
                 rhssr = symmetry_reduce_serial(hssr, psic)
-                #rhssr2 = symmetry_reduce_parallel(hssr, tsic)
-                #j1_redrep = represent(rhssr, j1)
-                #m =  Matrix(j1_redrep)
                 if dimension(rhssr) == 0
                     continue
                 end
                 m = Matrix(represent(rhssr, j1))
-                #m2 = Matrix(represent(rhssr2, j1))
                 append!(alleigenvalues2, eigvals(Hermitian(m)))
-                #append!(alleigenvalues3, eigvals(Hermitian(m2)))
             end
         end
     end
     sort!(alleigenvalues2)
-    #sort!(alleigenvalues3)
 
     @show alleigenvalues2
     @show norm(alleigenvalues1 - alleigenvalues2)
-    #@show alleigenvalues3
 end
 
 
@@ -110,30 +101,22 @@ let
             psym_little = little_symmetry(tsic, psymbed)
             @show num_irreps(psym_little)
             for psym_irrep_index in 1:num_irreps(psym_little)
-                #@show irrep_dimension(psym_little, psym_irrep_index)
                 for psym_irrep_compo in 1:irrep_dimension(psym_little, psym_irrep_index)
                     psic = IrrepComponent(psym_little, psym_irrep_index, psym_irrep_compo)
                     ssic = SymmorphicIrrepComponent(tsic, psic)
                     rhssr = symmetry_reduce_serial(hssr, ssic)
 
-                    #rhssr2 = symmetry_reduce_parallel(hssr, tsic)
-                    #j1_redrep = represent(rhssr, j1)
-                    #m =  Matrix(j1_redrep)
                     if dimension(rhssr) == 0
                         continue
                     end
                     m = Matrix(represent(rhssr, j1))
-                    #m2 = Matrix(represent(rhssr2, j1))
                     append!(alleigenvalues2, eigvals(Hermitian(m)))
-                    #append!(alleigenvalues3, eigvals(Hermitian(m2)))
                 end
             end # for psym_irrep_index
         end # for tsym_irrep_index
     end
     sort!(alleigenvalues2)
-    #sort!(alleigenvalues3)
 
     @show alleigenvalues2
     @show norm(alleigenvalues1 - alleigenvalues2)
-    #@show alleigenvalues3
 end

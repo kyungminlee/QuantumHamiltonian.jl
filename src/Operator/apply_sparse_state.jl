@@ -79,6 +79,15 @@ function apply!(
 end
 
 
+"""
+    apply(op, psi::SparseState)
+    apply(psi::SparseState, op)
+
+Return a new [`SparseState`](@ref) which is the operator `op` applied to `psi` from the left
+(`op * psi`), or from the right (`psi * op`, with `psi` as a row vector).
+The scalar type of the result is the promotion of those of `op` and `psi`.
+See also [`apply!`](@ref), which adds to an existing state.
+"""
 function apply(pureop::NullOperator, psi::SparseState{S2, BR}) where {S2, BR}
     return SparseState{S2, BR}()
 end

@@ -1,3 +1,11 @@
+"""
+    QuantumHamiltonian
+
+Construction of quantum many-body Hamiltonians: Hilbert spaces built from sites with
+local states and Abelian quantum numbers, operators on them, their (matrix-free) matrix
+representations in quantum number sectors, and the reduction of the representations with
+lattice symmetries.
+"""
 module QuantumHamiltonian
 
 using StaticArrays

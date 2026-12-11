@@ -5,9 +5,13 @@ export symmetry_unreduce
 
 """
     symmetry_reduce(rhsr, large_vector)
+    symmetry_reduce_serial(rhsr, large_vector)
+    symmetry_reduce_parallel(rhsr, large_vector)
 
 Reduce a large vector into the reduced hilbert space representation.
 Simply throw away components that don't fit.
+`symmetry_reduce` calls the serial version when Julia runs with one thread,
+and the parallel version otherwise.
 """
 function symmetry_reduce(
     rhsr::ReducedHilbertSpaceRepresentation{HSR, BR, C},
@@ -74,9 +78,15 @@ function symmetry_reduce_parallel(
 end
 
 """
-    symmetry_reduce!(out, rhsr, largevector)
+    symmetry_reduce!(out, rhsr, large_vector)
 
-Adds and not overwrites.
+Reduce `large_vector`, a vector in the parent representation of `rhsr`, into the reduced
+Hilbert space representation `rhsr`, add the result to `out`, and return `out`.
+`out` is not overwritten: fill it with zeros first to get the reduced vector alone.
+`symmetry_reduce!` calls [`symmetry_reduce_serial!`](@ref) when Julia runs with one thread,
+and [`symmetry_reduce_parallel!`](@ref) otherwise.
+Throw a `DimensionMismatch` if the lengths of `out` and `large_vector` are not the
+dimensions of `rhsr` and its parent.
 """
 function symmetry_reduce!(
     out::AbstractVector{So},
@@ -88,6 +98,11 @@ function symmetry_reduce!(
 end
 
 
+"""
+    symmetry_reduce_serial!(out, rhsr, large_vector)
+
+Single-threaded version of [`symmetry_reduce!`](@ref).
+"""
 function symmetry_reduce_serial!(
     out::AbstractVector{So},
     rhsr::ReducedHilbertSpaceRepresentation{HSR, BR, C},
@@ -112,6 +127,11 @@ function symmetry_reduce_serial!(
 end
 
 
+"""
+    symmetry_reduce_parallel!(out, rhsr, large_vector)
+
+Multi-threaded version of [`symmetry_reduce!`](@ref).
+"""
 function symmetry_reduce_parallel!(
     out::AbstractVector{So},
     rhsr::ReducedHilbertSpaceRepresentation{HSR, BR, C},
@@ -149,57 +169,23 @@ function symmetry_reduce_parallel!(
 end
 
 
-# function symmetry_reduce_parallel!(
-#     out::AbstractVector{Complex{Ro}},
-#     rhsr::ReducedHilbertSpaceRepresentation{HSR, SIC, BR, C},
-#     large_vector::AbstractVector{ComplexF64}
-# ) where {HSR, SIC, BR, C, Si<:Number, Ro<:Real}
-#     if length(large_vector) != dimension(rhsr.parent)
-#         throw(DimensionMismatch("Dimension of the input vector should match the larger representation"))
-#     end
-#     # So = promote_type(C, Si)
+@doc raw"""
+    symmetry_unreduce(rhsr, small_vector)
 
-#     # (i_p | i_r | ampl) indicates : U_(p, r) = ampl
-#     n_p = length(rhsr.basis_mapping_index)
-#     small_vector = Matrix{Threads.Atomic{Ro}}(undef, (2, dimension(rhsr)))
-#     for i in 1:dimension(rhsr)
-#         small_vector[1, i] = Threads.Atomic{Ro}(0)
-#         small_vector[2, i] = Threads.Atomic{Ro}(0)
-#     end
-
-#     Threads.@threads for i_p in 1:n_p
-#         i_r = rhsr.basis_mapping_index[i_p]
-#         if i_r > 0
-#             tid = Threads.threadid()
-#             ampl = rhsr.basis_mapping_amplitude[i_p]
-#             # H_r = U† H U
-#             v = conj(ampl) * large_vector[i_p]
-#             Threads.atomic_add!(small_vector[1, i_r], real(v))
-#             Threads.atomic_add!(small_vector[2, i_r], imag(v))
-#         end
-#     end
-#     for i in 1:dimension(rhsr)
-#         out[i] = small_vector[1,i][] + im * small_vector[2, i][]
-#     end
-#     return out
-# end
-
-
-raw"""
-    symmetry_unreduce
+Expand `small_vector`, a vector in the reduced Hilbert space representation `rhsr`,
+to a vector in the parent representation of `rhsr`:
 
 ```math
-\begin{pmatrix} l_1 \\ l_2 \\ l_3 \\ \vdots \\ l_n \end{pmatrix}
+\begin{pmatrix} l_1 \\ \vdots \\ l_n \end{pmatrix}
 =
-\begin{pmatrix}
-. & \cdots & . \\
-. & \cdots & . \\
-. & \cdots & . \\
-  & \dots & \\
-. & \cdots &
-\end{pmatrix}
+U
 \begin{pmatrix} s_1 \\ \vdots \\ s_m \end{pmatrix}
 ```
+
+where ``n`` and ``m`` are the dimensions of the parent and the reduced representations,
+and the columns of the ``n \times m`` isometry ``U`` are the symmetry-adapted basis states.
+[`symmetry_reduce`](@ref) applies ``U^{\dagger}``.
+Throw a `DimensionMismatch` if the length of `small_vector` is not the dimension of `rhsr`.
 """
 function symmetry_unreduce(
     rhsr::ReducedHilbertSpaceRepresentation{HSR, BR, C},

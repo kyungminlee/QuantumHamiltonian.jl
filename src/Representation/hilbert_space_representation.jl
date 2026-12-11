@@ -4,11 +4,20 @@ export dimension
 export get_basis, get_basis_list, get_basis_iterator, get_basis_state, get_basis_index_amplitude
 export represent, represent_array, represent_dict
 
-# @inline represent(::Site, istate::Integer, ::Type{BR}=UInt) where {BR} = BR(istate-1)
 
 """
-    HilbertSpaceRepresentation{BR, HS, BasisType}
+    HilbertSpaceRepresentation{BR, HS, BasisType} <: AbstractHilbertSpaceRepresentation{BR, Bool}
+    HilbertSpaceRepresentation(hilbert_space, basis::AbstractIndexedVector{BR})
 
+Representation of a Hilbert space with an explicit list of basis states, each of which is a
+single binary representation. It is usually constructed with [`represent`](@ref).
+
+`BR` must have at least one more bit than the Hilbert space (the most significant bit is
+kept free to detect overflow); an `ArgumentError` is thrown otherwise.
+
+# Fields
+- `hilbert_space::HS`: the base Hilbert space
+- `basis::BasisType`: the basis states, with a lookup from a state to its index
 """
 struct HilbertSpaceRepresentation{
     BR<:Unsigned,
@@ -54,6 +63,13 @@ function Base.:(==)(lhs::HilbertSpaceRepresentation, rhs::HilbertSpaceRepresenta
 end
 
 
+"""
+    get_basis(hsr::HilbertSpaceRepresentation)
+
+Return the basis of `hsr` as it is stored, i.e. an [`AbstractIndexedVector`](@ref) of the
+binary representations of the basis states. No copy is made.
+See also [`get_basis_list`](@ref), which returns a `Vector`.
+"""
 get_basis(hsr::HilbertSpaceRepresentation) = hsr.basis
 
 
@@ -86,9 +102,16 @@ end
 
 """
     represent(hs, binary_type=UInt, basis_type=SortedIndexedVector)
+    represent(hs, allowed_quantum_numbers, binary_type=UInt, basis_type=SortedIndexedVector)
 
-Make a HilbertSpaceRepresentation with all the basis vectors of the specified HilbertSpace.
-This function defaults to [`represent_array`](@ref).
+Make a HilbertSpaceRepresentation with all the basis vectors of the specified HilbertSpace,
+or, with `allowed_quantum_numbers`, with the basis vectors whose quantum number is one of them.
+`allowed_quantum_numbers` is a vector of quantum number tuples; when the Hilbert space has
+a single quantum number, a vector of integers is also accepted.
+
+The basis vectors are stored as `binary_type`, in a `basis_type`, which is either
+[`SortedIndexedVector`](@ref) (binary search) or [`DictIndexedVector`](@ref) (hash table).
+`binary_type` needs at least one more bit than the Hilbert space; an `ArgumentError` is thrown otherwise.
 """
 function represent(
     hs::AbstractHilbertSpace,
@@ -126,8 +149,9 @@ end
 """
     represent(hs, basis_list, basis_type=SortedIndexedVector)
 
-Make a HilbertSpaceRepresentation with the provided list of basis vectors.
-This defaults to [`represent_array`](@ref).
+Make a HilbertSpaceRepresentation with the provided list of basis vectors,
+a vector of unsigned integers, stored in a `basis_type`.
+With the default [`SortedIndexedVector`](@ref), `basis_list` must be sorted.
 """
 function represent(
     hs::AbstractHilbertSpace,
@@ -146,6 +170,8 @@ end
 
 Make a HilbertSpaceRepresentation with all the basis vectors of the specified HilbertSpace
 using `SortedIndexedVector`.
+
+Deprecated: use `represent(hs, binary_type, SortedIndexedVector)`.
 """
 function represent_array(hs::AbstractHilbertSpace, ::Type{BR}=UInt) where {BR<:Unsigned}
     @warn "represent_array deprecated. Use represent(hs, BR, BT) instead." maxlog=1
@@ -160,6 +186,8 @@ end
 
 Make a HilbertSpaceRepresentation with the provided list of basis vectors
 using `SortedIndexedVector`.
+
+Deprecated: use `represent(hs, basis_list, SortedIndexedVector)`.
 """
 function represent_array(hs::AbstractHilbertSpace, basis_list::AbstractVector{BR}) where {BR<:Unsigned}
     @warn "represent_array deprecated. Use represent(hs, BR, BT) instead." maxlog=1
@@ -171,8 +199,10 @@ end
 """
     represent_dict(hs, binary_type=UInt)
 
-Make a HilbertSpaceRepresentation with the provided list of basis vectors
+Make a HilbertSpaceRepresentation with all the basis vectors of the specified HilbertSpace
 using `Dict{binary_type, Int}`.
+
+Deprecated: use `represent(hs, binary_type, DictIndexedVector)`.
 """
 function represent_dict(hs::AbstractHilbertSpace, ::Type{BR}=UInt) where {BR<:Unsigned}
     @warn "represent_dict deprecated. Use represent(hs, BR, BT) instead." maxlog=1
@@ -186,6 +216,8 @@ end
     represent_dict(hs, basis_list)
 
 Make a HilbertSpaceRepresentation with the provided list of basis vectors using `Dict`.
+
+Deprecated: use `represent(hs, basis_list, DictIndexedVector)`.
 """
 function represent_dict(hs::AbstractHilbertSpace, basis_list::AbstractVector{BR}) where {BR<:Unsigned}
     @warn "represent_dict deprecated. Use represent(hs, BR, BT) instead." maxlog=1

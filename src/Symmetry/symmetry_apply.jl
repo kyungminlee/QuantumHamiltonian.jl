@@ -7,6 +7,26 @@ import LatticeTools.SymmetryEmbedding
 
 ## AbstractSpaceSymmetryOperationEmbedding
 
+"""
+    symmetry_apply(hs, symop, bitrep::Unsigned, amplitude=1)
+    symmetry_apply(hs, symop, op::AbstractOperator)
+
+Apply the symmetry operation `symop` to a basis state or to an operator of the Hilbert space `hs`.
+`hs` may also be a Hilbert space representation, in which case its base space is used.
+
+For a basis state with binary representation `bitrep` and amplitude `amplitude`,
+return the tuple `(new_bitrep, new_amplitude)`. The supported operations are
+- `SitePermutation`: the local state of site `i` is moved to site `permutation(i)`,
+- [`GlobalBitFlip`](@ref): all the bits are flipped (only for [`HilbertSpace`](@ref)),
+- [`LocalGeneralizedPermutation`](@ref): the local state of each site is permuted, and the amplitude is multiplied by the phase,
+- `Phase`: the amplitude is multiplied by the phase,
+- `DirectProductOperation`, `ProductOperation`: the factors are applied from right to left,
+- `SemidirectProductOperation`: the normal part, then the rest, is applied.
+
+For an operator, return the transformed operator. Only `SitePermutation` is supported.
+"""
+function symmetry_apply end
+
 ### generic symmetry operations for NullOperator and SumOperator
 function symmetry_apply(
     hs::AbstractHilbertSpace,
@@ -128,6 +148,20 @@ function symmetry_apply(
     return PureOperator{S, BR}(bm, br, bc, am)
 end
 
+
+"""
+    isinvariant(hs, symop::AbstractSymmetryOperation, op::AbstractOperator)
+    isinvariant(hs, symbed::AbstractSymmetryEmbedding, op::AbstractOperator)
+
+Test whether the operator `op` of the Hilbert space `hs` is invariant under the symmetry
+operation `symop`, or under every generator of the symmetry embedding `symbed`
+(which implies invariance under the whole group).
+`hs` may also be a Hilbert space representation, in which case its base space is used.
+The comparison is exact, i.e. `op` and the transformed operator must be equal after [`simplify`](@ref).
+
+Only operations for which [`symmetry_apply`](@ref) supports operators can be tested.
+"""
+function isinvariant end
 
 ## isinvariant
 function isinvariant(
