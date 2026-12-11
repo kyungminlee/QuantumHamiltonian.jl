@@ -73,14 +73,13 @@ println("momentum      irrep  dim  row   sector dimension   lowest energy")
 
 ground_state_energy = Inf
 total_dimension = 0
-irrep_index = Dict{Int, Dict{Any, Int}}()
 for ssic in get_irrep_components(ssymbed)
     rhsr = symmetry_reduce(hsr, ssic)
     global total_dimension += dimension(rhsr)
     k = fractional_momentum(ssic)
-    # label the irreps of the little group at each momentum in the order of appearance
-    irreps_here = get!(irrep_index, ssic.irrep.momentum_index, Dict{Any, Int}())
-    index = get!(irreps_here, ssic.irrep.characters, length(irreps_here) + 1)
+    # Mulliken symbol of the irrep of the little co-group, or `#n` at the momenta where the
+    # glides make the irreps of the little group differ from those of a point group
+    name = irrep_name(ssic)
     lowest = if dimension(rhsr) > 0
         e = minimum(eigvals(Hermitian(Matrix(represent(rhsr, hamiltonian)))))
         global ground_state_energy = min(ground_state_energy, e)
@@ -89,7 +88,7 @@ for ssic in get_irrep_components(ssymbed)
         "-"
     end
     println(
-        rpad(join(string.(k), ", "), 14), rpad(index, 7), rpad(irrep_dimension(ssic.irrep), 5),
+        rpad(join(string.(k), ", "), 14), rpad(name, 7), rpad(irrep_dimension(ssic.irrep), 5),
         rpad(ssic.irrep_component, 6), rpad(dimension(rhsr), 19), lowest,
     )
 end
