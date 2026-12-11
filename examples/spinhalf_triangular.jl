@@ -1,7 +1,15 @@
 using LinearAlgebra
 using QuantumHamiltonian
 using LatticeTools
-using Arpack
+
+# Irrep of a direct product of mutually commuting groups: every product of operations, with
+# the product of the amplitudes. Each argument is a collection of (operation, amplitude).
+function product_irrep(irreps...)
+    combinations = vec(collect(Iterators.product(irreps...)))
+    symops = [prod(op for (op, amp) in x) for x in combinations]
+    amplitudes = [prod(amp for (op, amp) in x) for x in combinations]
+    return (symops, amplitudes)
+end
 
 #=
     .   .   .   x   .   .   .
@@ -82,21 +90,19 @@ for (qn,) in quantum_number_sectors(hs)
         continue
     end
     @show qn
-    hss = HilbertSpaceSector(hs, qn)
-    hssr = represent_dict(hss)
+    hssr = represent(hs, [qn], UInt, DictIndexedVector)
     for ssic in get_irrep_components(trilat.space_symmetry_embedding)
         if qn == 0
             for z2_irrep in [
                 [(GlobalBitFlip(false), 1), (GlobalBitFlip(true), 1)],
                 [(GlobalBitFlip(false), 1), (GlobalBitFlip(true), -1)],
             ]
-                irrep_iter = make_product_irrep(z2_irrep, get_irrep_iterator(ssic))
-                rhssr = symmetry_reduce_parallel(hssr, irrep_iter)
+                symops, amplitudes = product_irrep(collect(get_irrep_iterator(ssic)), z2_irrep)
+                rhssr = symmetry_reduce_parallel(hssr, symops, amplitudes)
                 push!(dimensions, dimension(rhssr))
             end
         else
-            irrep_iter = make_product_irrep(get_irrep_iterator(ssic))
-            rhssr = symmetry_reduce_parallel(hssr, irrep_iter)
+            rhssr = symmetry_reduce_parallel(hssr, ssic)
             push!(dimensions, dimension(rhssr))
             push!(dimensions, dimension(rhssr))
         end

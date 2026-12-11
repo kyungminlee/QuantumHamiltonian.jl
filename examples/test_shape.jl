@@ -21,8 +21,7 @@ j1 = sum(σ(i, j) * σ(mod(i, n_sites)+1 , j) for i in 1:n_sites for j in [:x, :
 @show j1
 
 
-hss = HilbertSpaceSector(hs, 5)
-hsr = represent_dict(hss);
+hsr = represent(hs, [5], UInt, DictIndexedVector);
 j1_rep = represent(hsr, j1)
 
 x = rand(Float64, (7, 5))

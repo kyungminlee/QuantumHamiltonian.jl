@@ -45,6 +45,9 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
 
         rhsr = symred(hsr, IrrepComponent(tsymbed, 4))
         @test rhsr.basis == UInt[0b0011]
+        @test get_basis_list(rhsr) == UInt[0b0011]
+        @test collect(get_basis_iterator(rhsr)) == get_basis_list(rhsr)
+        @test length(get_basis_list(rhsr)) == dimension(rhsr)
         @test rhsr.parent === hsr
 
         tol = Base.rtoldefault(Float64)
@@ -215,4 +218,99 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
 
     # σ = Dict( (isite, j) => pauli_matrix(hs, isite, j) for isite in 1:n_sites, j in [:x, :y, :z, :+, :-]);
     # j1 = simplify( sum(σ[(i, j)] * σ[( mod(i, n_sites) + 1 , j)] for i in 1:n_sites, j in [:x, :y, :z]) );
+end
+
+
+@testset "symmetry_reduce input forms" begin
+    n_sites = 8
+    n_up = 4
+    tol = 1E-8
+
+    unitcell = makeunitcell(1.0; SiteType=String)
+    addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
+    lattice = make_lattice(unitcell, n_sites)
+
+    tsymbed = embed(lattice, FiniteTranslationSymmetry(lattice))
+    psymbed = embed(lattice, project(PointSymmetryDatabase.find("-1"), [1 0 0;]))
+    ssymbed = SymmorphicSymmetryEmbedding(tsymbed, psymbed)
+
+    (hs, σ) = QuantumHamiltonian.Toolkit.spin_half_system(n_sites)
+    hsr = represent(hs, [(2 * n_up - n_sites,)])
+    hamiltonian = simplify(sum(
+        σ(i, j) * σ(mod1(i + 1, n_sites), j) for i in 1:n_sites for j in [:x, :y, :z]
+    ))
+
+    function split_irrep(ic)
+        pairs = [(x, y) for (x, y) in get_irrep_iterator(ic) if !isapprox(y, zero(y); atol=tol)]
+        return ([x for (x, y) in pairs], [y for (x, y) in pairs])
+    end
+
+    @testset "$symred" for symred in [symmetry_reduce, symmetry_reduce_serial, symmetry_reduce_parallel]
+        total_dimension = 0
+        for ssic in get_irrep_components(ssymbed)
+            symops, amplitudes = split_irrep(ssic)
+
+            # (operations, amplitudes): the reference
+            rhsr1 = symred(hsr, symops, amplitudes; tol=tol)
+            total_dimension += dimension(rhsr1)
+
+            # irrep component: supported, no warning, same result
+            rhsr2 = @test_logs symred(hsr, ssic; tol=tol)
+            @test rhsr2.parent === hsr
+            @test rhsr2.basis == rhsr1.basis
+            @test rhsr2.basis_mapping_index == rhsr1.basis_mapping_index
+            @test rhsr2.basis_mapping_amplitude == rhsr1.basis_mapping_amplitude
+            @test Matrix(represent(rhsr2, hamiltonian)) == Matrix(represent(rhsr1, hamiltonian))
+
+            # array of (operation, amplitude) tuples: deprecated, warns, same result
+            rhsr3 = @test_logs (:warn, r"deprecated") symred(hsr, collect(zip(symops, amplitudes)); tol=tol)
+            @test rhsr3.basis == rhsr1.basis
+            @test rhsr3.basis_mapping_index == rhsr1.basis_mapping_index
+            @test rhsr3.basis_mapping_amplitude == rhsr1.basis_mapping_amplitude
+        end
+        @test total_dimension == dimension(hsr)
+
+        # index vector type argument
+        let ssic = first(get_irrep_components(ssymbed))
+            rhsr = symred(hsr, ssic, SortedIndexedVector)
+            @test isa(rhsr.basis, SortedIndexedVector)
+            @test rhsr.basis == symred(hsr, split_irrep(ssic)...).basis
+        end
+    end
+end
+
+
+# Reducing an already reduced representation (translation first, then the little point
+# group of that momentum) does not reproduce the direct reduction by the symmorphic irrep
+# component, so a ReducedHilbertSpaceRepresentation is rejected as input.
+@testset "symmetry_reduce nested" begin
+    n_sites = 8
+    n_up = 4
+    tol = 1E-8
+
+    unitcell = makeunitcell(1.0; SiteType=String)
+    addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
+    lattice = make_lattice(unitcell, n_sites)
+
+    tsymbed = embed(lattice, FiniteTranslationSymmetry(lattice))
+    psymbed = embed(lattice, project(PointSymmetryDatabase.find("-1"), [1 0 0;]))
+    ssymbed = SymmorphicSymmetryEmbedding(tsymbed, psymbed)
+
+    (hs, σ) = QuantumHamiltonian.Toolkit.spin_half_system(n_sites)
+    hsr = represent(hs, [(2 * n_up - n_sites,)])
+
+    for ssic in get_irrep_components(ssymbed)
+        rhsr_translation = symmetry_reduce(hsr, ssic.normal; tol=tol)
+        rest_pairs = [(x, y) for (x, y) in get_irrep_iterator(ssic.rest) if !isapprox(y, zero(y); atol=tol)]
+        rest_symops = [x for (x, y) in rest_pairs]
+        rest_amplitudes = [y for (x, y) in rest_pairs]
+        for symred in [symmetry_reduce, symmetry_reduce_serial, symmetry_reduce_parallel]
+            @test_throws ArgumentError symred(rhsr_translation, rest_symops, rest_amplitudes; tol=tol)
+            @test_throws ArgumentError symred(rhsr_translation, ssic.rest; tol=tol)
+        end
+        # the supported route: reduce the unreduced representation by the full component
+        rhsr = symmetry_reduce(hsr, ssic; tol=tol)
+        @test rhsr.parent === hsr
+        @test dimension(rhsr) <= dimension(rhsr_translation)
+    end
 end

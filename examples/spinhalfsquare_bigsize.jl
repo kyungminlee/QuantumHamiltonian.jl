@@ -15,6 +15,8 @@ addsite!(unitcell, "Spin", FractCoord([0, 0], [0.0, 0.0]))
 lattice = make_lattice(unitcell, [n1 0; 0 n2])
 tsym = FiniteTranslationSymmetry(lattice)
 psym = project(PointSymmetryDatabase.get(13), [1 0 0; 0 1 0])  # inversion symmetry
+tsymbed = embed(lattice, tsym)
+psymbed = embed(lattice, psym)
 
 ## Setup Hilbert Space
 (hs, σ) = QuantumHamiltonian.Toolkit.spin_half_system(n_sites)
@@ -56,14 +58,13 @@ if true
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss)
+        hssr = represent(hs, [qn], UInt, DictIndexedVector)
         # println("  quantum number: $qn")
         # println("  number of irreps: $(num_irreps(tsym))")
         for tsym_irrep_index in 1:num_irreps(tsym)
-            tsic = TranslationSymmetryIrrepComponent(tsym, tsym_irrep_index, 1)
-            rhssr = symmetry_reduce_serial(hssr, lattice, tsic)
-            rhssr2 = symmetry_reduce_parallel(hssr, lattice, tsic)
+            tsic = IrrepComponent(tsymbed, tsym_irrep_index, 1)
+            rhssr = symmetry_reduce_serial(hssr, tsic)
+            rhssr2 = symmetry_reduce_parallel(hssr, tsic)
             #j1_redrep = represent(rhssr, j1)
             #m =  Matrix(j1_redrep)
             dimension(rhssr) == 0 && continue
@@ -93,17 +94,16 @@ if false
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
         # println("  quantum number: $qn")
         # println("  number of irreps: $(num_irreps(psym))")
         for psym_irrep_index in 1:num_irreps(psym)
             # println("    psym irrep: $(psym.irreps[psym_irrep_index].name)")
             # println("    psym irrep dimension: $(irrep_dimension(psym, psym_irrep_index))")
             for psym_irrep_compo in 1:irrep_dimension(psym, psym_irrep_index)
-                psic = PointSymmetryIrrepComponent(psym, psym_irrep_index, psym_irrep_compo)
-                rhssr = symmetry_reduce_serial(hssr, lattice, psic)
-                rhssr2 = symmetry_reduce_parallel(hssr, lattice, psic)
+                psic = IrrepComponent(psymbed, psym_irrep_index, psym_irrep_compo)
+                rhssr = symmetry_reduce_serial(hssr, psic)
+                rhssr2 = symmetry_reduce_parallel(hssr, psic)
                 dimension(rhssr) == 0 && continue
                 println("- QN: $qn\tpsym: $psym_irrep_index/$(num_irreps(psym))\t$psym_irrep_compo/$(irrep_dimension(psym, psym_irrep_index))\tdimension:$(dimension(rhssr))")
                 # println("      psym irrep component: $(psym_irrep_compo)")
@@ -137,13 +137,12 @@ let
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
         # println("  quantum number: $qn")
         # println("  number of tsym_irreps: $(num_irreps(tsym))")
         for tsym_irrep_index in 1:num_irreps(tsym)
-            tsic = TranslationSymmetryIrrepComponent(tsym, tsym_irrep_index, 1)
-            psym_little = little_symmetry(tsic, psym)
+            tsic = IrrepComponent(tsymbed, tsym_irrep_index, 1)
+            psym_little = little_symmetry(tsic, psymbed)
             # println("    momentum: $(tsym.hypercube.coordinates[tsym_irrep_index])")
             # println("    little_group: $(psym_little.hermann_mauguin)")
             # println("    number of irreps: $(num_irreps(psym_little))")
@@ -151,17 +150,17 @@ let
                 # println("      psym_irrep_index: $psym_irrep_index")
                 # println("      irrep dimension: $(irrep_dimension(psym_little, psym_irrep_index))")
                 for psym_irrep_compo in 1:irrep_dimension(psym_little, psym_irrep_index)
-                    psic = PointSymmetryIrrepComponent(psym_little, psym_irrep_index, psym_irrep_compo)
-                    ssic = SymmorphicSpaceSymmetryIrrepComponent(tsic, psic)
-                    rhssr = symmetry_reduce_serial(hssr, lattice, ssic)
-                    rhssr2 = symmetry_reduce_parallel(hssr, lattice, ssic)
+                    psic = IrrepComponent(psym_little, psym_irrep_index, psym_irrep_compo)
+                    ssic = SymmorphicIrrepComponent(tsic, psic)
+                    rhssr = symmetry_reduce_serial(hssr, ssic)
+                    rhssr2 = symmetry_reduce_parallel(hssr, ssic)
                     dimension(rhssr) == 0 && continue
 
 
                     print("- QN: $qn")
                     print("\ttsym: $tsym_irrep_index/$(num_irreps(tsym))")
-                    print("\tk: $(tsym.hypercube.coordinates[tsym_irrep_index])")
-                    print("\tpsym: $(psym_little.hermann_mauguin)")
+                    print("\tk: $(fractional_momentum(tsym, tsym_irrep_index))")
+                    print("\tpsym: $(symmetry(psym_little).hermann_mauguin)")
                     print("\t$psym_irrep_index/$(num_irreps(psym_little))")
                     print("\tdimension:$(dimension(rhssr))")
                     println()
@@ -190,18 +189,17 @@ let
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
         # println("  quantum number: $qn")
         # println("  number of tsym_irreps: $(num_irreps(tsym))")
-        for ssic in get_irrep_components(lattice, tsym, psym)
-            rhssr = symmetry_reduce_serial(hssr, lattice, ssic)
-            rhssr2 = symmetry_reduce_parallel(hssr, lattice, ssic)
+        for ssic in get_irrep_components(SymmorphicSymmetryEmbedding(tsymbed, psymbed))
+            rhssr = symmetry_reduce_serial(hssr, ssic)
+            rhssr2 = symmetry_reduce_parallel(hssr, ssic)
             dimension(rhssr) == 0 && continue
             print("- QN: $qn")
-            print("\ttsym: $(ssic.translation.irrep_index)/$(num_irreps(tsym))")
-            print("\tpsym: $(ssic.point.symmetry.hermann_mauguin)")
-            print("\t$(ssic.point.irrep_index)/$(num_irreps(ssic.point.symmetry))")
+            print("\ttsym: $(ssic.normal.irrep_index)/$(num_irreps(tsym))")
+            print("\tpsym: $(symmetry(ssic.rest.symmetry).hermann_mauguin)")
+            print("\t$(ssic.rest.irrep_index)/$(num_irreps(ssic.rest.symmetry))")
             print("\tdimension:$(dimension(rhssr))")
             println()
             m = Matrix(represent(rhssr, j1))

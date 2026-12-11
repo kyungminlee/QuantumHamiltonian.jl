@@ -57,6 +57,48 @@ function symmetry_reduce(
 end
 
 
+let docstring = """
+    symmetry_reduce(hsr, irrep_component, [BT]; tol=√ϵ)
+    symmetry_reduce_serial(hsr, irrep_component, [BT]; tol=√ϵ)
+    symmetry_reduce_parallel(hsr, irrep_component, [BT]; tol=√ϵ)
+
+Reduce the Hilbert space representation `hsr` to the sector given by `irrep_component`,
+an `AbstractSymmetryIrrepComponent` of LatticeTools (e.g. `IrrepComponent` of a translation
+or point symmetry embedding, or `SymmorphicIrrepComponent`), and return a
+[`ReducedHilbertSpaceRepresentation`](@ref).
+
+The irrep component is converted to a list of symmetry operations and amplitudes:
+`get_irrep_iterator(irrep_component)` yields `(operation, amplitude)` pairs, the pairs whose
+amplitude is zero within `tol` are dropped, and the remaining operations and amplitudes are
+passed, in order, to `symmetry_reduce(hsr, symops, amplitudes, BT; tol=tol)`
+(respectively its serial and parallel versions).
+"""
+    for symred in [:symmetry_reduce, :symmetry_reduce_serial, :symmetry_reduce_parallel]
+        @eval @doc $docstring function $symred end
+    end
+end
+
+for symred in [
+    :symmetry_reduce,
+    :symmetry_reduce_serial,
+    :symmetry_reduce_parallel
+]
+    @eval begin
+        function $symred(
+            hsr::AbstractHilbertSpaceRepresentation,
+            psic::AbstractSymmetryIrrepComponent,
+            ::Type{BT}=DictIndexedVector;
+            tol::Real=Base.rtoldefault(Float64)
+        ) where {BT<:AbstractIndexedVector}
+            symops_and_amplitudes = [(x, y) for (x, y) in get_irrep_iterator(psic) if !isapprox(y, zero(y); atol=tol)]
+            symops = [x for (x, y) in symops_and_amplitudes]
+            amplitudes = [y for (x, y) in symops_and_amplitudes]
+            return $symred(hsr, symops, amplitudes, BT; tol=tol)
+        end
+    end
+end
+
+
 function symmetry_reduce_serial(
     hsr::AbstractHilbertSpaceRepresentation{BR, C},
     symops::AbstractArray{OperationType},
@@ -64,6 +106,9 @@ function symmetry_reduce_serial(
     ::Type{BT}=DictIndexedVector;
     tol::Real=Base.rtoldefault(float(real(InputScalarType)))
 ) where {BR, C, OperationType<:AbstractSymmetryOperation, InputScalarType<:Number, BT<:AbstractIndexedVector}
+    if hsr isa ReducedHilbertSpaceRepresentation
+        throw(ArgumentError("symmetry reduction of a ReducedHilbertSpaceRepresentation (nested reduction) is not supported; reduce the unreduced representation by the full set of operations instead"))
+    end
     if length(symops) != length(amplitudes)
         throw(ArgumentError("number of symmetry operations and number of amplitudes should match ($(length(symops)) != $(length(amplitudes)))"))
     elseif length(symops) < 1
@@ -136,7 +181,6 @@ function symmetry_reduce_serial(
         end
         inv_norm = inv_norm_cache[length(basis_amplitudes)]
         for (bvec_prime, amplitude) in basis_amplitudes
-            # TODO: check nested reduction
             ivec_p_prime, ampl_p_prime = get_basis_index_amplitude(hsr, bvec_prime)
             visited[ivec_p_prime] = true
             basis_mapping_representative[ivec_p_prime] = ivec_p
@@ -171,6 +215,9 @@ function symmetry_reduce_parallel(
     ::Type{BT}=DictIndexedVector;
     tol::Real=Base.rtoldefault(float(real(InputScalarType)))
 ) where {BR, C, OperationType<:AbstractSymmetryOperation, InputScalarType<:Number, BT<:AbstractIndexedVector}
+    if hsr isa ReducedHilbertSpaceRepresentation
+        throw(ArgumentError("symmetry reduction of a ReducedHilbertSpaceRepresentation (nested reduction) is not supported; reduce the unreduced representation by the full set of operations instead"))
+    end
     @debug "BEGIN symmetry_reduce_parallel"
     if length(symops) != length(amplitudes)
         throw(ArgumentError("number of symmetry operations and number of amplitudes should match ($(length(symops)) != $(length(amplitudes)))"))
@@ -261,7 +308,6 @@ function symmetry_reduce_parallel(
                 end
                 inv_norm = inv_norm_cache[length(local_basis_amplitudes)]
                 for (bvec_prime, amplitude) in local_basis_amplitudes
-                    # TODO: check nested reduction
                     ivec_p_prime, ampl_p_prime = get_basis_index_amplitude(hsr, bvec_prime)
                     visited[ivec_p_prime] = 0x1
                     basis_mapping_representative[ivec_p_prime] = ivec_p

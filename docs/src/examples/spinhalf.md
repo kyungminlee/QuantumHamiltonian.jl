@@ -35,8 +35,7 @@ begin
 end
 
 println("## Sz=0, each momentum sectors")
-hs_sector = HilbertSpaceSector(hs, 0)
-hs_rep = represent_dict(hs_sector) # Use Dict{UInt, Int} for basis lookup
+hs_rep = represent(hs, [0], UInt, DictIndexedVector) # Use Dict{UInt, Int} for basis lookup
 
 unitcell = makeunitcell(1.0; SiteType=String)
 addsite!(unitcell, "Spin", FractCoord([0], [0.0]))

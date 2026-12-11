@@ -12,6 +12,8 @@ addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
 lattice = make_lattice(unitcell, n_sites)
 tsym = FiniteTranslationSymmetry(lattice)
 psym = project(PointSymmetryDatabase.get(2), [1 0 0;])  # inversion symmetry
+tsymbed = embed(lattice, tsym)
+psymbed = embed(lattice, psym)
 
 ## Setup Hilbert Space
 (hs, σ) = QuantumHamiltonian.Toolkit.spin_half_system(n_sites)
@@ -36,15 +38,14 @@ let
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
 
         for tsym_irrep_index in 1:num_irreps(tsym)
 
-            tsic = TranslationSymmetryIrrepComponent(tsym, tsym_irrep_index, 1)
+            tsic = IrrepComponent(tsymbed, tsym_irrep_index, 1)
 
-            rhssr = symmetry_reduce_serial(hssr, lattice, tsic)
-            rhssr2 = symmetry_reduce_parallel(hssr, lattice, tsic)
+            rhssr = symmetry_reduce_serial(hssr, tsic)
+            rhssr2 = symmetry_reduce_parallel(hssr, tsic)
             #j1_redrep = represent(rhssr, j1)
             #m =  Matrix(j1_redrep)
             if dimension(rhssr) == 0
@@ -69,14 +70,13 @@ end
 let
     alleigenvalues2 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
         for psym_irrep_index in 1:num_irreps(psym)
             @show irrep_dimension(psym, psym_irrep_index)
             for psym_irrep_compo in 1:irrep_dimension(psym, psym_irrep_index)
-                psic = PointSymmetryIrrepComponent(psym, psym_irrep_index, psym_irrep_compo)
-                rhssr = symmetry_reduce_serial(hssr, lattice, psic)
-                #rhssr2 = symmetry_reduce_parallel(hssr, lattice, tsic)
+                psic = IrrepComponent(psymbed, psym_irrep_index, psym_irrep_compo)
+                rhssr = symmetry_reduce_serial(hssr, psic)
+                #rhssr2 = symmetry_reduce_parallel(hssr, tsic)
                 #j1_redrep = represent(rhssr, j1)
                 #m =  Matrix(j1_redrep)
                 if dimension(rhssr) == 0
@@ -103,21 +103,20 @@ end
 let
     alleigenvalues2 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
 
         for tsym_irrep_index in 1:num_irreps(tsym)
-            tsic = TranslationSymmetryIrrepComponent(tsym, tsym_irrep_index, 1)
-            psym_little = little_symmetry(tsic, psym)
+            tsic = IrrepComponent(tsymbed, tsym_irrep_index, 1)
+            psym_little = little_symmetry(tsic, psymbed)
             @show num_irreps(psym_little)
             for psym_irrep_index in 1:num_irreps(psym_little)
                 #@show irrep_dimension(psym_little, psym_irrep_index)
                 for psym_irrep_compo in 1:irrep_dimension(psym_little, psym_irrep_index)
-                    psic = PointSymmetryIrrepComponent(psym_little, psym_irrep_index, psym_irrep_compo)
-                    ssic = SymmorphicSpaceSymmetryIrrepComponent(tsic, psic)
-                    rhssr = symmetry_reduce_serial(hssr, lattice, ssic)
+                    psic = IrrepComponent(psym_little, psym_irrep_index, psym_irrep_compo)
+                    ssic = SymmorphicIrrepComponent(tsic, psic)
+                    rhssr = symmetry_reduce_serial(hssr, ssic)
 
-                    #rhssr2 = symmetry_reduce_parallel(hssr, lattice, tsic)
+                    #rhssr2 = symmetry_reduce_parallel(hssr, tsic)
                     #j1_redrep = represent(rhssr, j1)
                     #m =  Matrix(j1_redrep)
                     if dimension(rhssr) == 0

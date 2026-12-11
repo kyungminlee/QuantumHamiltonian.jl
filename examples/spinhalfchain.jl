@@ -11,6 +11,7 @@ unitcell = makeunitcell(1.0; SiteType=String)
 addsite!(unitcell, "Spin", FractCoord([0], [0.0]))
 lattice = make_lattice(unitcell, n_sites)
 tsym = FiniteTranslationSymmetry(lattice)
+tsymbed = embed(lattice, tsym)
 
 Sx = sum(σ(i,:x) for i in 1:n_sites)
 Sy = sum(σ(i,:y) for i in 1:n_sites)
@@ -21,28 +22,28 @@ j1 = sum(σ(i, j) * σ(mod(i, n_sites)+1 , j) for i in 1:n_sites for j in [:x, :
 @show j1
 
 for qn in quantum_number_sectors(hs)
-hss = HilbertSpaceSector(hs, qn)
-hsr = represent_dict(hss);
+hsr = represent(hs, [qn], UInt, DictIndexedVector);
 
 let j1_rep = represent(represent(hs), j1)
     @show eigvals(Hermitian(Matrix(j1_rep)))
 end
 
 let
-    rhsr = symmetry_reduce_serial(hsr, lattice, tsym, 2)
+    rhsr = symmetry_reduce_serial(hsr, IrrepComponent(tsymbed, 2))
     @show tsym.orthogonal_coordinates[2]
     j1_redrep = represent(rhsr, j1)
     m =  Matrix(j1_redrep)
     println("m = ")
     display(m)
 end
+end # for qn
 exit()
 
 
 
 for tsym_irrep_index in 1:num_irreps(tsym)
     # @show tsym_irrep_index
-    rhsr = symmetry_reduce_serial(hsr, lattice, tsym, tsym_irrep_index)
+    rhsr = symmetry_reduce_serial(hsr, IrrepComponent(tsymbed, tsym_irrep_index))
     # @show rhsr
     # @show rhsr.parent
     # @show rhsr.basis

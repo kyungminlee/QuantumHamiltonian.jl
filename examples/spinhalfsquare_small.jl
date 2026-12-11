@@ -5,6 +5,15 @@ using LatticeTools
 
 @show  Threads.nthreads()
 
+# Irrep of a direct product of mutually commuting groups: every product of operations, with
+# the product of the amplitudes. Each argument is a collection of (operation, amplitude).
+function product_irrep(irreps...)
+    combinations = vec(collect(Iterators.product(irreps...)))
+    symops = [prod(op for (op, amp) in x) for x in combinations]
+    amplitudes = [prod(amp for (op, amp) in x) for x in combinations]
+    return (symops, amplitudes)
+end
+
 ## Set up lattice
 n1, n2 = 3, 3
 n_sites = n1 * n2;
@@ -55,8 +64,7 @@ if true
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss)
+        hssr = represent(hs, [qn], UInt, DictIndexedVector)
         # println("  quantum number: $qn")
         # println("  number of irreps: $(num_irreps(tsym))")
         for tsic in get_irrep_components(tsymbed)
@@ -92,8 +100,7 @@ if true
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
         # println("  quantum number: $qn")
         # println("  number of irreps: $(num_irreps(psym))")
         # for psym_irrep_index in 1:num_irreps(psymbed)
@@ -137,8 +144,7 @@ let
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
         # println("  quantum number: $qn")
         # println("  number of tsym_irreps: $(num_irreps(tsym))")
             # # println("    momentum: $(tsym.hypercube.coordinates[tsym_irrep_index])")
@@ -185,8 +191,7 @@ let
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
         # println("  quantum number: $qn")
         # println("  number of tsym_irreps: $(num_irreps(tsym))")
         for ssic in get_irrep_components(ssymbed)
@@ -223,19 +228,18 @@ let
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
         for tsic in get_irrep_components(tsymbed)
             tsym_irrep = collect(get_irrep_iterator(tsic))
             psymbed_little = little_symmetry(tsic, psymbed)
             for psic in get_irrep_components(psymbed_little)
                 psym_irrep = collect(get_irrep_iterator(psic))
                 if qn[1] == 0
-                    for flip_irrep in [ [(BitFlipSymmetry(false), 1), (BitFlipSymmetry(true), 1)],
-                                        [(BitFlipSymmetry(false), 1), (BitFlipSymmetry(true), -1)] ]
-                        irrep = make_product_irrep(flip_irrep, tsym_irrep, psym_irrep)                            
-                        rhssr = symmetry_reduce_serial(hssr, irrep)
-                        rhssr2 = symmetry_reduce_parallel(hssr, irrep)
+                    for flip_irrep in [ [(GlobalBitFlip(false), 1), (GlobalBitFlip(true), 1)],
+                                        [(GlobalBitFlip(false), 1), (GlobalBitFlip(true), -1)] ]
+                        symops, amplitudes = product_irrep(tsym_irrep, psym_irrep, flip_irrep)
+                        rhssr = symmetry_reduce_serial(hssr, symops, amplitudes)
+                        rhssr2 = symmetry_reduce_parallel(hssr, symops, amplitudes)
                         dimension(rhssr) == 0 && continue
                         m = Matrix(represent(rhssr, j1))
                         m2 = Matrix(represent(rhssr2, j1))
@@ -243,9 +247,9 @@ let
                         append!(alleigenvalues3, eigvals(Hermitian(m2)))
                     end
                 else
-                    irrep = make_product_irrep(tsym_irrep, psym_irrep)
-                    rhssr = symmetry_reduce_serial(hssr, irrep)
-                    rhssr2 = symmetry_reduce_parallel(hssr, irrep)
+                    symops, amplitudes = product_irrep(tsym_irrep, psym_irrep)
+                    rhssr = symmetry_reduce_serial(hssr, symops, amplitudes)
+                    rhssr2 = symmetry_reduce_parallel(hssr, symops, amplitudes)
                     dimension(rhssr) == 0 && continue
                     m = Matrix(represent(rhssr, j1))
                     m2 = Matrix(represent(rhssr2, j1))

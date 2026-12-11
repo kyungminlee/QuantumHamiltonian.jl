@@ -148,7 +148,7 @@ Make a HilbertSpaceRepresentation with all the basis vectors of the specified Hi
 using `SortedIndexedVector`.
 """
 function represent_array(hs::AbstractHilbertSpace, ::Type{BR}=UInt) where {BR<:Unsigned}
-    @warn "represent_array deprecated. Use reprent(hs, BR, BT) instead." maxlog=1
+    @warn "represent_array deprecated. Use represent(hs, BR, BT) instead." maxlog=1
     basis_list = hs_get_basis_list(hs, BR)
     basis = SortedIndexedVector(basis_list)
     return HilbertSpaceRepresentation(basespace(hs), basis)
@@ -162,7 +162,7 @@ Make a HilbertSpaceRepresentation with the provided list of basis vectors
 using `SortedIndexedVector`.
 """
 function represent_array(hs::AbstractHilbertSpace, basis_list::AbstractVector{BR}) where {BR<:Unsigned}
-    @warn "represent_array deprecated. Use reprent(hs, BR, BT) instead." maxlog=1
+    @warn "represent_array deprecated. Use represent(hs, BR, BT) instead." maxlog=1
     basis = SortedIndexedVector(basis_list)
     return HilbertSpaceRepresentation(basespace(hs), basis)
 end
@@ -175,7 +175,7 @@ Make a HilbertSpaceRepresentation with the provided list of basis vectors
 using `Dict{binary_type, Int}`.
 """
 function represent_dict(hs::AbstractHilbertSpace, ::Type{BR}=UInt) where {BR<:Unsigned}
-    @warn "represent_dict deprecated. Use reprent(hs, BR, BT) instead." maxlog=1
+    @warn "represent_dict deprecated. Use represent(hs, BR, BT) instead." maxlog=1
     basis_list = hs_get_basis_list(hs, BR)
     basis = DictIndexedVector(basis_list)
     return HilbertSpaceRepresentation(basespace(hs), basis)
@@ -188,7 +188,7 @@ end
 Make a HilbertSpaceRepresentation with the provided list of basis vectors using `Dict`.
 """
 function represent_dict(hs::AbstractHilbertSpace, basis_list::AbstractVector{BR}) where {BR<:Unsigned}
-    @warn "represent_dict deprecated. Use reprent(hs, BR, BT) instead." maxlog=1
+    @warn "represent_dict deprecated. Use represent(hs, BR, BT) instead." maxlog=1
     basis = DictIndexedVector(basis_list)
     return HilbertSpaceRepresentation(basespace(hs), basis)
 end

@@ -163,8 +163,7 @@ if true
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss)
+        hssr = represent(hs, [qn], UInt, DictIndexedVector)
         for tsic in get_irrep_components(tsymbed)
             rhssr = symmetry_reduce_serial(hssr, tsic)
             rhssr2 = symmetry_reduce_parallel(hssr, tsic)
@@ -192,8 +191,7 @@ if false
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
         for psic in get_irrep_components(psymbed)
                 rhssr = symmetry_reduce_serial(hssr, psic)
                 rhssr2 = symmetry_reduce_parallel(hssr, psic)
@@ -222,8 +220,7 @@ let
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
         for tsic in get_irrep_components(tsymbed)
             psymbed_little = little_symmetry(tsic, psymbed)
             for psic in get_irrep_components(psymbed_little)
@@ -254,8 +251,7 @@ let
     alleigenvalues2 = Float64[]
     alleigenvalues3 = Float64[]
     for qn in quantum_number_sectors(hs)
-        hss = HilbertSpaceSector(hs, qn)
-        hssr = represent_dict(hss);
+        hssr = represent(hs, [qn], UInt, DictIndexedVector);
         for ssic in get_irrep_components(ssymbed)
             rhssr = symmetry_reduce_serial(hssr, ssic)
             rhssr2 = symmetry_reduce_parallel(hssr, ssic)
