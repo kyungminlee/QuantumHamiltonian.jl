@@ -8,4 +8,6 @@ StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
 [compat]
 Arpack = "0.5"
 Documenter = "1"
+LatticeTools = "0.13"
+QuantumHamiltonian = "0.20"
 StaticArrays = "1"
