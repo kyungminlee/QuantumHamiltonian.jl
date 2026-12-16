@@ -210,7 +210,8 @@ Test whether the operator `op` of the Hilbert space `hs` is invariant under the 
 operation `symop`, or under every generator of the symmetry embedding `symbed`
 (which implies invariance under the whole group).
 `hs` may also be a Hilbert space representation, in which case its base space is used.
-The comparison is exact, i.e. `op` and the transformed operator must be equal after [`simplify`](@ref).
+`op` and the transformed operator are compared through their standard forms ([`canonicalize`](@ref)),
+with the default tolerance.
 
 Only operations for which [`symmetry_apply`](@ref) supports operators can be tested.
 """
@@ -222,7 +223,7 @@ function isinvariant(
     symop::AbstractSymmetryOperation,
     op::AbstractOperator
 )
-    return simplify(op - symmetry_apply(hs, symop, op)) == NullOperator()
+    return isa(canonicalize(op - symmetry_apply(hs, symop, op)), NullOperator)
 end
 
 function isinvariant(

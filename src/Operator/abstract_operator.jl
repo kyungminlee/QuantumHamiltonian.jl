@@ -52,12 +52,12 @@ Base.:(+)(op::AbstractOperator) = op
 
 
 function LinearAlgebra.issymmetric(arg::AbstractOperator{S}) where S
-    return isa(simplify(arg - transpose(arg)), NullOperator)
+    return isa(canonicalize(arg - transpose(arg)), NullOperator)
 end
 
 
 function LinearAlgebra.ishermitian(arg::AbstractOperator{S}) where S
-    return isa(simplify(arg - adjoint(arg)), NullOperator)
+    return isa(canonicalize(arg - adjoint(arg)), NullOperator)
 end
 
 

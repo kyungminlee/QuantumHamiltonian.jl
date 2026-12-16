@@ -1,5 +1,6 @@
 using Test
 using QuantumHamiltonian
+using LinearAlgebra: ishermitian, issymmetric
 
 using QuantumHamiltonian.Toolkit: pauli_matrix
 
@@ -88,6 +89,51 @@ using QuantumHamiltonian.Toolkit: pauli_matrix
             
             @test simplify(heisenberg3 + heisenberg4) == simplify(2 * heisenberg3)
             @test simplify(heisenberg3 - heisenberg3) == NullOperator()
+        end
+
+        @testset "canonicalize" begin
+            hsr = represent(hs)
+            mat(op) = Matrix(represent(hsr, op))
+            @test canonicalize(NullOperator()) == NullOperator()
+
+            # zero, though simplify does not see it
+            z1 = σ(1, :x) * σ(1, :x) - 1
+            @test !isa(simplify(z1), NullOperator)
+            @test canonicalize(z1) == NullOperator()
+            @test iszero(z1)
+            z2 = σ(1, :+) * σ(1, :-) + σ(1, :-) * σ(1, :+) - 1
+            @test canonicalize(z2) == NullOperator()
+            @test iszero(z2)
+            @test !iszero(z2 + 1e-14 * σ(2, :z))
+            @test iszero(σ(1, :x) - σ(1, :x))
+            @test !iszero(σ(1, :x) + σ(1, :x))
+
+            # no |0⟩⟨0| left, same matrix
+            heisenberg = sum(σ(i, j) * σ(mod(i,n)+1, j) for i in 1:n, j in [:x, :y, :z])
+            for op in [heisenberg, heisenberg * heisenberg, σ(1, :+) * σ(2, :z) + 2im * σ(3, :-)]
+                c = canonicalize(op)
+                @test mat(c) ≈ mat(op)
+                @test all(t.bitmask & ~t.bitrow & ~t.bitcol == 0 for t in c.terms)
+                @test canonicalize(c) == c
+            end
+            @test length(canonicalize(heisenberg).terms) < length(simplify(heisenberg).terms)
+            @test canonicalize(heisenberg * heisenberg) ==
+                canonicalize(simplify(heisenberg * heisenberg))
+
+            # pure operator, scalar types
+            p0 = σ(1, :+) * σ(1, :-)   # |Up⟩⟨Up|, a projector onto the bit value 0
+            @test isa(canonicalize(p0), SumOperator)
+            @test mat(canonicalize(p0)) ≈ mat(p0)
+            @test isa(canonicalize((1.0 + 0.0im) * σ(1, :z)), SumOperator{Float64})
+            @test isa(canonicalize(1.0im * σ(1, :z)), SumOperator{ComplexF64})
+            @test isa(canonicalize(represent(hsr, z1)).operator, NullOperator)
+
+            # hermiticity and symmetry
+            @test ishermitian(σ(1, :+) * σ(1, :-) + σ(1, :-) * σ(1, :+))
+            @test ishermitian(heisenberg * heisenberg)
+            @test !ishermitian(σ(1, :+))
+            @test issymmetric(σ(1, :x) * σ(2, :x) + σ(1, :y) * σ(2, :y))
+            @test !issymmetric(σ(1, :y))
         end
         
         

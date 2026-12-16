@@ -149,6 +149,10 @@ function simplify(arg::AbstractOperatorRepresentation)
     return represent(get_space(arg), simplify(arg.operator))
 end
 
+function canonicalize(arg::AbstractOperatorRepresentation; kwargs...)
+    return represent(get_space(arg), canonicalize(arg.operator; kwargs...))
+end
+
 
 function LinearAlgebra.ishermitian(arg::AbstractOperatorRepresentation)
     return LinearAlgebra.ishermitian(arg.operator)

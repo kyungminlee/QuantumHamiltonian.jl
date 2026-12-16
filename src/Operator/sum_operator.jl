@@ -29,7 +29,7 @@ Base.zero(::Type{SumOperator{S, BR}}) where {S, BR} = SumOperator{S, BR}(PureOpe
 Base.zero(::SumOperator{S, BR}) where {S, BR} = zero(SumOperator{S, BR})
 Base.one(::Type{SumOperator{S, BR}}) where {S, BR} = SumOperator{S, BR}([one(PureOperator{S, BR})])
 Base.one(::SumOperator{S, BR}) where {S, BR} = one(SumOperator{S, BR})
-Base.iszero(arg::SumOperator) = all(iszero, arg.terms)
+Base.iszero(arg::SumOperator) = isa(canonicalize(arg; tol=0), NullOperator)
 
 
 # === 1/6 Equality ===

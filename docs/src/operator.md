@@ -82,3 +82,27 @@ Additions or subtractions of two [`PureOperator`](@ref)s, on the other hand, pro
 | N      | N | P | S |
 | P      | P | S | S |
 | S      | S | S | S |
+
+## Simplification and Standard Form
+
+[`simplify`](@ref) sorts the terms, merges the terms with the same bit pattern, and drops the
+terms whose amplitudes are zero within a tolerance. It does not use the identity
+`|0⟩⟨0| + |1⟩⟨1| = I` of a bit, so different operators of its output may be equal:
+`simplify(σˣσˣ - 1)` is not [`NullOperator`](@ref).
+
+[`canonicalize`](@ref) rewrites every `|0⟩⟨0|` of a bit as `I - |1⟩⟨1|` before it simplifies.
+The resulting standard form is unique: two operators are equal exactly when their standard
+forms are, and an operator is zero exactly when its standard form is
+[`NullOperator`](@ref). `iszero`, `ishermitian`, `issymmetric` and [`isinvariant`](@ref) use
+it. A term with `k` factors `|0⟩⟨0|` expands to `2^k` terms; for spin Hamiltonians and their
+powers the standard form is nevertheless usually the smaller one.
+
+```julia
+σ(i, j) = pauli_matrix(hs, i, j)
+simplify(σ(1, :x) * σ(1, :x) - 1)       # three terms
+canonicalize(σ(1, :x) * σ(1, :x) - 1)   # NullOperator()
+iszero(σ(1, :+) * σ(1, :-) + σ(1, :-) * σ(1, :+) - 1)   # true
+```
+
+`==` compares the terms as they are stored; compare `canonicalize(a) == canonicalize(b)`, or
+test `iszero(a - b)`, for the equality of the operators.

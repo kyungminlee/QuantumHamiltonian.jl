@@ -1,5 +1,15 @@
 # News
 
+## 0.20.5
+
+* New `canonicalize(op; tol)`: the standard form of an operator, in which every `|0⟩⟨0|` of a
+  bit is rewritten as `I - |1⟩⟨1|`. Unlike `simplify`, it is unique, so it detects
+  that `σˣσˣ - 1` or `σ⁺σ⁻ + σ⁻σ⁺ - 1` is zero.
+* `iszero(::SumOperator)` is exact: it is true when the operator is zero, not only when
+  every amplitude is. `ishermitian`, `issymmetric` and `isinvariant` compare through
+  `canonicalize`, so they no longer return `false` for operators which are equal but
+  written differently.
+
 ## 0.20.3
 
 * New `symmetry_projection(hsr, irrep_component)`: sparse matrix whose columns are an
